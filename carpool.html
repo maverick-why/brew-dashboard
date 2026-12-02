@@ -256,7 +256,9 @@ function card(x){
 function joinPanel(x){
  const id=esc(x.id),l=left(x);let o="";for(let i=1;i<=l;i++)o+='<option>'+i+'</option>';
  return '<div class="panel"><div class="two"><div class="f"><label for="jw-'+id+'">你的群昵称</label><input id="jw-'+id+'" maxlength="20" value="'+esc(me.who||"")+'"></div>'
-  +'<div class="f"><label for="jn-'+id+'">你们几人</label><select id="jn-'+id+'">'+o+'</select></div></div>'
+  +(l===1?'<div class="f"><label>你们几人</label><div style="min-height:44px;display:flex;align-items:center">1人（只剩1个名额）<input type="hidden" id="jn-'+id+'" value="1"></div></div></div>'
+        :'<div class="f"><label for="jn-'+id+'">你们几人（最多'+l+'人）</label><select id="jn-'+id+'">'+o+'</select></div></div>')
+  +'<p class="upd" style="margin-top:0">人数超过名额？可以在群里请发起人加名额，或自己发起一个拼车。</p>'
   +'<button class="btn pri wide" data-act="joinok" data-id="'+id+'">确认加入</button><div class="msg err" id="je-'+id+'"></div></div>';
 }
 function managePanel(x){
@@ -343,8 +345,8 @@ $("detail").addEventListener("click",async e=>{
 function alertBox(id,m){flash[id]='<div class="msg err">'+esc(m)+'</div>';detail()}
 
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;dirF=b.dataset.d;
- document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-$("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.k;open=null;flash={};render()});
+ document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();syncForm()});
+$("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.k;open=null;flash={};render();syncForm()});
 $("prev").addEventListener("click",()=>{monday.setDate(monday.getDate()-7);week()});
 $("next").addEventListener("click",()=>{monday.setDate(monday.getDate()+7);week()});
 
@@ -353,7 +355,11 @@ let fdir="go";
 const maxD=new Date();maxD.setDate(maxD.getDate()+30);
 $("fdate").value=TODAY;$("fdate").min=TODAY;$("fdate").max=key(maxD);
 $("fwho").value=me.who||"";
-$("open").addEventListener("click",()=>{$("form").classList.toggle("on")});
+function syncForm(){
+ if(sel>=TODAY&&sel<=key(maxD))$("fdate").value=sel;
+ if(dirF!=="all"){fdir=dirF;$("fdir").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===fdir))}
+}
+$("open").addEventListener("click",()=>{syncForm();$("form").classList.toggle("on")});
 $("fdir").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fdir=b.dataset.d;
  $("fdir").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("fsub").addEventListener("click",async()=>{
