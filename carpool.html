@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB 拼车日历</title>
+<style>
+/* VOICE  安静、清楚，像码头船期表
+   IDEA   周日历 + 当天双向行程；发起、加入、退出都在页面上自动完成
+   PICTURE 周日历 + 行程卡（谁已加入、还差几人一目了然）
+   COLOUR 去深圳=橙，回香港=蓝，其余黑白灰
+   LAYOUT 单栏竖屏：方向 → 周日历 → 当天行程 → 发起拼车 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#11161a);--ink:light-dark(#1b2329,#e8ecef);--mute:light-dark(#66737c,#97a3ab);
+ --line:light-dark(#e4e8eb,#283139);--soft:light-dark(#f4f6f7,#192026);--err:light-dark(#b3261e,#f2b8b5);
+ --go:light-dark(#c25a14,#f09a55);--goS:light-dark(#fbeee3,#3a2614);
+ --bk:light-dark(#1f5b94,#64a2e4);--bkS:light-dark(#e7eff8,#17293b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.demo{color:var(--go)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.seg button{font:inherit;font-size:15px;line-height:1.25;min-height:54px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 4px;cursor:pointer}
+.seg button small{display:block;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.8}
+.seg .go[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
+.seg .bk[aria-pressed=true]{background:var(--bk);border-color:var(--bk);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bk);outline-offset:2px}
+.wh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.wh b{font-size:17px;font-weight:600}
+.nav{font:inherit;min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;padding:0 10px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{font:inherit;min-height:88px;border:1px solid transparent;border-radius:10px;background:var(--soft);color:var(--ink);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.day small{font-size:13px;color:var(--mute)}
+.day .n{font-size:17px;font-weight:600;line-height:1.2}
+.day.past{opacity:.45}.day.today{border-color:var(--ink)}
+.day[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.day[aria-pressed=true] small{color:inherit}
+.chip{font-size:13px;line-height:1;padding:3px 5px;border-radius:5px;color:#fff;white-space:nowrap;font-weight:600}
+.chip.go{background:var(--go)}.chip.bk{background:var(--bk)}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 0}
+.dh{margin:24px 0 10px;font-size:20px;font-weight:600}
+.lane{margin-bottom:18px;border-radius:12px;overflow:hidden;border:1.5px solid var(--c)}
+.lane.go{--c:var(--go);--cs:var(--goS)}.lane.bk{--c:var(--bk);--cs:var(--bkS)}
+.lh{background:var(--c);color:#fff;padding:10px 14px}.lh b{font-size:18px}
+.card{padding:14px;border-top:1px solid var(--line);background:var(--bg)}
+.card:first-of-type{border-top:0}
+.r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.t{font-size:22px;font-weight:600;color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.route{font-size:15px;font-weight:600;margin:2px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:14px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
+.tag.need{background:var(--cs);color:var(--c);border-color:transparent;font-weight:600}
+.tag.ok{background:var(--soft)}
+.kv{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 8px;font-size:14px;margin:10px 0 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.upd{font-size:13px;color:var(--mute);margin-top:8px}
+.card.full .t,.card.full .route{color:var(--mute)}
+.card.cx{opacity:.5}.card.cx .route{text-decoration:line-through}
+.empty{padding:14px;color:var(--mute);font-size:14px;background:var(--bg)}
+.arch{font-size:13px;color:var(--mute);margin:-6px 0 18px}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff;font-weight:600}
+.btn.wide{width:100%;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mine{font-size:14px;font-weight:600;color:var(--c);margin-top:10px}
+.panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.cta{font:inherit;font-size:16px;font-weight:600;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:6px}
+.form{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.form.on{display:block}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.f input,.f select{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dirpick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dirpick button{font:inherit;min-height:48px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.dirpick .go[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
+.dirpick .bk[aria-pressed=true]{background:var(--bk);border-color:var(--bk);color:#fff}
+pre{background:var(--soft);border-radius:8px;padding:10px 12px;font:15px/1.6 inherit;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+.msg{font-size:14px;margin-top:8px}.msg.err{color:var(--err)}
+.howto{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--mute)}
+@media(max-width:380px){.day{min-height:80px}.chip{padding:2px 3px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>DB 拼车日历</h1>
+ <p class="sub" id="sub">载入中…</p>
+
+ <div class="seg" role="group" aria-label="方向筛选">
+  <button data-d="all" aria-pressed="true">全部<small>两个方向</small></button>
+  <button data-d="go" class="go" aria-pressed="false">去深圳 →<small>北广场出发</small></button>
+  <button data-d="bk" class="bk" aria-pressed="false">← 回香港<small>口岸出发</small></button>
+ </div>
+
+ <div class="wh">
+  <button class="nav" id="prev" aria-label="上一周">‹ 上周</button>
+  <b id="wk"></b>
+  <button class="nav" id="next" aria-label="下一周">下周 ›</button>
+ </div>
+ <div class="week" id="week"></div>
+ <p class="legend">数字 = 当天还在找人的拼车数</p>
+
+ <h2 class="dh" id="dh"></h2>
+ <div id="detail"></div>
+
+ <button class="cta" id="open">＋ 发起拼车</button>
+ <div class="form" id="form">
+  <div class="f"><label>方向</label>
+   <div class="dirpick" id="fdir"><button type="button" class="go" data-d="go" aria-pressed="true">去深圳 →</button><button type="button" class="bk" data-d="bk" aria-pressed="false">← 回香港</button></div></div>
+  <div class="two">
+   <div class="f"><label for="fport">口岸</label><select id="fport"><option value="深圳湾">深圳湾</option><option value="罗湖">罗湖</option><option value="福田">福田（落马洲支线）</option></select></div>
+   <div class="f"><label for="fdate">日期</label><input id="fdate" type="date"></div>
+  </div>
+  <div class="two">
+   <div class="f"><label for="ft1">最早出发</label><input id="ft1" type="time" value="16:00"></div>
+   <div class="f"><label for="ft2">最晚出发（可空）</label><input id="ft2" type="time"></div>
+  </div>
+  <div class="two">
+   <div class="f"><label for="fwant">还差几人</label><select id="fwant"><option>1</option><option>2</option><option>3</option></select></div>
+   <div class="f"><label for="ffare">人均港币（可空）</label><input id="ffare" inputmode="numeric" placeholder="不填显示待定"></div>
+  </div>
+  <div class="f"><label for="fwho">你的群昵称</label><input id="fwho" maxlength="20" placeholder="和群里显示的一样"></div>
+  <div class="f"><label for="fnote">备注（行李、集合点，可空）</label><input id="fnote" maxlength="60"></div>
+  <button class="btn pri wide" id="fsub" style="--c:var(--ink)">发布</button>
+  <div id="fres"></div>
+ </div>
+
+ <div class="howto">
+  <p>本页只供居民之间约同行、分摊合法出租车车费：不代叫车、不派车、不收费。请乘坐持牌出租车；人均由发起人填写，仅供参考。出发时间过后行程自动归档。</p>
+ </div>
+</div>
+
+<script>
+{
+/* ===== 部署时只改这里：填入 Supabase 项目的 URL 和 anon key；留空则为演示模式 ===== */
+const CFG={url:"https://kbjndsrllqpuaedotdng.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtiam5kc3JsbHFwdWFlZG90ZG5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4Mjg2NDAsImV4cCI6MjA4NzQwNDY0MH0.gSdKU54sAAAdDoqEhczuj4TxmcNzghMe9WN84zLOaAY"};
+/* ===================================================================== */
+const DEMO=!CFG.url;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>(n<10?"0":"")+n;
+const WK=["日","一","二","三","四","五","六"];
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+const $=id=>document.getElementById(id);
+const portName=p=>p==="福田"?"福田（落马洲支线）":p;
+const route=(dir,p)=>dir==="go"?"北广场 → "+portName(p)+"口岸（香港侧）":portName(p)+"口岸（香港侧）→ 北广场";
+const dlabel=k=>{const d=parse(k);return (d.getMonth()+1)+"月"+d.getDate()+"日（周"+WK[d.getDay()]+"）"};
+const base=location.origin+location.pathname;
+
+/* 本机记住：我发起的、我加入的、我的群昵称 */
+const LS={get(){try{return JSON.parse(localStorage.getItem("dbcp")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("dbcp",JSON.stringify(v))}catch(e){}}};
+const me=LS.get();me.own=me.own||{};me.joined=me.joined||{};
+const save=()=>LS.set(me);
+
+/* 链接进入：?m=行程id.凭证（发起人）  ?j=加入id.凭证.行程id（加入者） */
+try{const q=new URLSearchParams(location.search);
+ if(q.get("m")){const [i,t]=q.get("m").split(".");if(i&&t)me.own[i]=t}
+ if(q.get("j")){const [i,t,tr]=q.get("j").split(".");if(i&&t&&tr)me.joined[i]={trip:tr,token:t}}
+ if(q.get("m")||q.get("j")){save();history.replaceState(null,"",base)}
+}catch(e){}
+
+/* ===== 数据接口 ===== */
+async function rpc(fn,args){
+ const r=await fetch(CFG.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+ const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+ if(!r.ok)throw new Error((j&&j.message)||"网络不稳定，请稍后再试");
+ return j;
+}
+const demo=(()=>{
+ const tok=()=>Math.random().toString(16).slice(2,14);
+ const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return key(d)};
+ const now=()=>new Date().toISOString();
+ const T=[
+  {id:"t1",dir:"go",port:"深圳湾",d:day(1),t1:"09:30",t2:"",want:2,fare:null,car:"待约车",plate:"",who:"Lily妈妈",note:"1个大箱",st:"找人中",token:"a",updated_at:now(),joins:[{id:"j1",who:"Amy",n:1,token:"b"}]},
+  {id:"t2",dir:"bk",port:"深圳湾",d:day(1),t1:"17:00",t2:"17:30",want:3,fare:70,car:"已约车",plate:"38",who:"Kevin",note:"",st:"找人中",token:"c",updated_at:now(),joins:[{id:"j2",who:"陈生",n:2,token:"d"},{id:"j3",who:"周小姐",n:1,token:"e"}]},
+  {id:"t3",dir:"go",port:"罗湖",d:day(3),t1:"15:30",t2:"16:00",want:1,fare:null,car:"待约车",plate:"",who:"王太",note:"带小朋友",st:"找人中",token:"f",updated_at:now(),joins:[]},
+  {id:"t4",dir:"bk",port:"福田",d:day(4),t1:"20:00",t2:"",want:2,fare:null,car:"待约车",plate:"",who:"Jason",note:"",st:"找人中",token:"g",updated_at:now(),joins:[]}
+ ];
+ const find=id=>{const t=T.find(x=>x.id===id);if(!t)throw new Error("这个拼车不存在");return t};
+ const taken=t=>t.joins.reduce((s,j)=>s+j.n,0);
+ return{
+  carpool_list:async()=>T.map(x=>Object.assign({},x,{token:undefined,joins:x.joins.map(j=>({id:j.id,who:j.who,n:j.n}))})),
+  carpool_create:async a=>{const id="t"+tok(),token=tok();T.push({id,dir:a.p_dir,port:a.p_port,d:a.p_d,t1:a.p_t1,t2:a.p_t2||"",want:a.p_want,fare:a.p_fare,car:"待约车",plate:"",who:a.p_who,note:a.p_note,st:"找人中",token,updated_at:now(),joins:[]});return{id,token}},
+  carpool_join:async a=>{const t=find(a.p_trip);if(t.st!=="找人中")throw new Error("这个拼车已满或已取消");const left=t.want-taken(t);if(a.p_n>left)throw new Error("名额不够了，还差 "+Math.max(left,0)+" 人");const id="j"+tok(),token=tok();t.joins.push({id,who:a.p_who,n:a.p_n,token});return{id,token}},
+  carpool_leave:async a=>{for(const t of T){const i=t.joins.findIndex(j=>j.id===a.p_join&&j.token===a.p_token);if(i>=0){t.joins.splice(i,1);return true}}return false},
+  carpool_update:async a=>{const t=find(a.p_id);if(t.token!==a.p_token)return false;if(a.p_want<Math.max(taken(t),1))throw new Error("已有 "+taken(t)+" 人加入，人数不能少于这个数");Object.assign(t,{want:a.p_want,st:a.p_st,car:a.p_car,plate:a.p_plate,fare:a.p_fare,note:a.p_note,updated_at:now()});return true},
+  carpool_kick:async a=>{const t=find(a.p_id);if(t.token!==a.p_token)return false;t.joins=t.joins.filter(j=>j.id!==a.p_join);return true}
+ }})();
+const api=(fn,args)=>DEMO?demo[fn](args||{}):rpc(fn,args);
+
+/* ===== 状态 ===== */
+let DATA=[],loadErr="",dirF="all",open=null,flash={};
+const now=new Date(),TODAY=key(now);
+let sel=TODAY;
+let monday=parse(TODAY);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+const nowT=()=>{const n=new Date();return pad(n.getHours())+":"+pad(n.getMinutes())};
+const taken=x=>(x.joins||[]).reduce((s,j)=>s+j.n,0);
+const left=x=>Math.max(x.want-taken(x),0);
+const expired=x=>x.d<TODAY||(x.d===TODAY&&(x.t2||x.t1)<nowT());
+const status=x=>x.st==="已取消"?"已取消":(x.st==="已满"||left(x)===0)?"已满":"找人中";
+const live=x=>status(x)==="找人中"&&!expired(x);
+const shown=x=>dirF==="all"||x.dir===dirF;
+const myJoin=x=>{for(const jid in me.joined){if(me.joined[jid].trip===x.id&&(x.joins||[]).some(j=>j.id===jid))return jid}return null};
+
+async function load(){
+ try{DATA=await api("carpool_list");loadErr=""}catch(e){loadErr=e.message}
+ $("sub").innerHTML=(loadErr?'<span style="color:var(--err)">'+esc(loadErr)+'</span>':"刚刚更新")+(DEMO?' · <span class="demo">演示模式，数据不会保存</span>':"");
+ render();
+}
+
+function week(){
+ const end=new Date(monday);end.setDate(end.getDate()+6);
+ $("wk").textContent=(monday.getMonth()+1)+"月"+monday.getDate()+"日 – "+(end.getMonth()+1)+"月"+end.getDate()+"日";
+ let h="";
+ for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(d.getDate()+i);const k=key(d);
+  const o=DATA.filter(x=>x.d===k&&live(x)&&shown(x));
+  const g=o.filter(x=>x.dir==="go").length,b=o.filter(x=>x.dir==="bk").length;
+  h+='<button class="day'+(k<TODAY?" past":"")+(k===TODAY?" today":"")+'" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><small>'+(k===TODAY?"今天":"周"+WK[d.getDay()])+'</small><span class="n">'+d.getDate()+'</span>'
+   +(g?'<span class="chip go">去'+g+'</span>':'')+(b?'<span class="chip bk">回'+b+'</span>':'')+'</button>';}
+ $("week").innerHTML=h;
+}
+
+function card(x){
+ const st=expired(x)?"已过期":status(x), id=esc(x.id);
+ const cls=x.st==="已取消"?"card cx":(st!=="找人中"?"card full":"card");
+ const time=esc(x.t1)+(x.t2?"–"+esc(x.t2):"");
+ const plate=x.car==="已约车"?(x.plate?"尾号 "+esc(x.plate):"待更新"):"—";
+ const js=(x.joins||[]);
+ const joined=js.length?js.map(j=>esc(j.who)+" "+esc(j.n)+"人").join("、"):"暂无";
+ let h='<div class="'+cls+'" id="c-'+id+'"><div class="r1"><span class="t">'+time+'</span><span class="tags">'
+  +(st==="找人中"?'<span class="tag need">还差 '+left(x)+' 人</span>':'<span class="tag">'+esc(st)+'</span>')
+  +'<span class="tag'+(x.car==="已约车"?" ok":"")+'">'+esc(x.car)+'</span></span></div>'
+  +'<div class="route">'+esc(route(x.dir,x.port))+'</div>'
+  +'<dl class="kv"><dt>发起人</dt><dd>'+esc(x.who)+'</dd><dt>已加入</dt><dd>'+joined+'</dd>'
+  +'<dt>人均</dt><dd>'+(x.fare?'HK$'+esc(x.fare)+'<span style="color:var(--mute)">（发起人填写）</span>':'待定')+'</dd>'
+  +'<dt>车牌</dt><dd>'+plate+'</dd>'+(x.note?'<dt>备注</dt><dd>'+esc(x.note)+'</dd>':'')+'</dl>';
+ const own=me.own[x.id], mj=myJoin(x), active=!expired(x)&&x.st!=="已取消";
+ if(own&&active){
+  h+='<div class="mine">这是你发起的拼车</div><button class="btn wide" data-act="manage" data-id="'+id+'">管理</button>';
+  if(open&&open.id===x.id&&open.mode==="manage")h+=managePanel(x);
+ }else if(mj){
+  const n=(js.find(j=>j.id===mj)||{}).n;
+  h+='<div class="mine">你已加入（'+esc(n)+'人）</div>'+(active?'<div class="row"><button class="btn" data-act="leave" data-id="'+id+'" data-j="'+esc(mj)+'">退出这个拼车</button></div>':'');
+ }else if(live(x)){
+  h+='<button class="btn pri wide" data-act="join" data-id="'+id+'">加入</button>';
+  if(open&&open.id===x.id&&open.mode==="join")h+=joinPanel(x);
+ }
+ if(flash[x.id])h+=flash[x.id];
+ return h+'</div>';
+}
+function joinPanel(x){
+ const id=esc(x.id),l=left(x);let o="";for(let i=1;i<=l;i++)o+='<option>'+i+'</option>';
+ return '<div class="panel"><div class="two"><div class="f"><label for="jw-'+id+'">你的群昵称</label><input id="jw-'+id+'" maxlength="20" value="'+esc(me.who||"")+'"></div>'
+  +'<div class="f"><label for="jn-'+id+'">你们几人</label><select id="jn-'+id+'">'+o+'</select></div></div>'
+  +'<button class="btn pri wide" data-act="joinok" data-id="'+id+'">确认加入</button><div class="msg err" id="je-'+id+'"></div></div>';
+}
+function managePanel(x){
+ const id=esc(x.id),tk=Math.max(taken(x),1);let o="";for(let i=tk;i<=4;i++)o+='<option'+(i===x.want?" selected":"")+'>'+i+'</option>';
+ const kick=(x.joins||[]).map(j=>'<div class="row" style="align-items:center;justify-content:space-between"><span>'+esc(j.who)+' '+esc(j.n)+'人</span><button class="btn" data-act="kick" data-id="'+id+'" data-j="'+esc(j.id)+'">移除</button></div>').join("");
+ return '<div class="panel">'
+  +'<div class="two"><div class="f"><label for="mw-'+id+'">一共要找几人</label><select id="mw-'+id+'">'+o+'</select></div>'
+  +'<div class="f"><label for="mc-'+id+'">约车状态</label><select id="mc-'+id+'"><option'+(x.car==="待约车"?" selected":"")+'>待约车</option><option'+(x.car==="已约车"?" selected":"")+'>已约车</option></select></div></div>'
+  +'<div class="two"><div class="f"><label for="mp-'+id+'">车牌尾号（2位）</label><input id="mp-'+id+'" maxlength="2" value="'+esc(x.plate||"")+'"></div>'
+  +'<div class="f"><label for="mf-'+id+'">人均港币</label><input id="mf-'+id+'" inputmode="numeric" value="'+esc(x.fare||"")+'"></div></div>'
+  +'<div class="f"><label for="mn-'+id+'">备注</label><input id="mn-'+id+'" maxlength="60" value="'+esc(x.note||"")+'"></div>'
+  +(kick?'<div class="f"><label>已加入的人</label>'+kick+'</div>':'')
+  +'<button class="btn pri wide" data-act="save" data-id="'+id+'">保存</button>'
+  +'<div class="row">'+(x.st==="已满"?'<button class="btn" data-act="st" data-st="找人中" data-id="'+id+'">重新找人</button>':'<button class="btn" data-act="st" data-st="已满" data-id="'+id+'">不再找人</button>')
+  +'<button class="btn" data-act="st" data-st="已取消" data-id="'+id+'">取消行程</button><button class="btn" data-act="mlink" data-id="'+id+'">复制管理链接</button></div>'
+  +'<div class="msg" id="me-'+id+'"></div></div>';
+}
+
+function detail(){
+ const d=parse(sel);
+ $("dh").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 周"+WK[d.getDay()]+(sel===TODAY?"（今天）":"");
+ const lanes=dirF==="all"?["go","bk"]:[dirF];
+ let h="",gone=0;
+ lanes.forEach(dk=>{
+  const all=DATA.filter(x=>x.d===sel&&x.dir===dk).sort((a,b)=>a.t1.localeCompare(b.t1));
+  const list=all.filter(x=>!expired(x));gone+=all.length-list.length;
+  h+='<section class="lane '+dk+'"><div class="lh"><b>'+(dk==="go"?"去深圳 →":"← 回香港")+'</b></div>'
+   +(list.length?list.map(card).join(""):'<div class="empty">这天还没有'+(dk==="go"?"去深圳":"回香港")+'的拼车。</div>')+'</section>';
+ });
+ if(gone)h+='<p class="arch">另有 '+gone+' 个已过期的拼车已归档。</p>';
+ $("detail").innerHTML=h;
+}
+function render(){week();detail()}
+
+function copy(text,btn){
+ const done=ok=>{btn.textContent=ok?"已复制":"请长按文字复制"};
+ try{navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false))}catch(e){done(false)}
+}
+const tagLine=x=>"【"+x.port+"拼车】"+(x.dir==="go"?"去深圳 →":"← 回香港");
+
+/* ===== 行程卡上的操作 ===== */
+$("detail").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const id=b.dataset.id,x=DATA.find(t=>t.id===id),act=b.dataset.act;
+ if(act==="join"||act==="manage"){open=(open&&open.id===id&&open.mode===act)?null:{id,mode:act};flash={};detail();return}
+ if(act==="joinok"){
+  const who=$("jw-"+id).value.trim(),n=+$("jn-"+id).value;
+  if(!who){$("je-"+id).textContent="请填写群昵称，方便发起人认出你";return}
+  b.disabled=true;
+  try{const r=await api("carpool_join",{p_trip:id,p_who:who,p_n:n});
+   me.joined[r.id]={trip:id,token:r.token};me.who=who;save();open=null;
+   const txt="@"+x.who+" 我在拼车日历加入了你 "+dlabel(x.d)+" "+x.t1+" 的【"+x.port+"拼车】"+(x.dir==="go"?"去深圳":"回香港")+"，我们"+n+"人。";
+   flash[id]='<div class="panel"><div class="msg">已加入。发到群里告诉发起人一声：</div><pre>'+esc(txt)+'</pre><button class="btn" data-act="cp" data-t="'+esc(txt)+'">复制</button></div>';
+   await load();
+  }catch(err){b.disabled=false;$("je-"+id).textContent=err.message}
+  return;
+ }
+ if(act==="leave"){
+  const j=b.dataset.j;b.disabled=true;
+  try{await api("carpool_leave",{p_join:j,p_token:me.joined[j].token});delete me.joined[j];save();flash={};await load()}catch(err){b.disabled=false;alertBox(id,err.message)}
+  return;
+ }
+ if(act==="kick"){
+  b.disabled=true;
+  try{await api("carpool_kick",{p_id:id,p_token:me.own[id],p_join:b.dataset.j});await load()}catch(err){b.disabled=false;$("me-"+id).textContent=err.message}
+  return;
+ }
+ if(act==="save"||act==="st"){
+  const fare=act==="save"?$("mf-"+id).value.trim():(x.fare||"");
+  const args={p_id:id,p_token:me.own[id],
+   p_want:act==="save"?+$("mw-"+id).value:x.want,
+   p_st:act==="st"?b.dataset.st:x.st,
+   p_car:act==="save"?$("mc-"+id).value:x.car,
+   p_plate:act==="save"?$("mp-"+id).value.trim():(x.plate||""),
+   p_fare:fare&&/^\d+$/.test(fare)?+fare:null,
+   p_note:act==="save"?$("mn-"+id).value.trim():(x.note||"")};
+  b.disabled=true;
+  try{const ok=await api("carpool_update",args);if(!ok)throw new Error("没有修改权限");if(args.p_st==="已取消")open=null;await load()}catch(err){b.disabled=false;$("me-"+id).textContent=err.message}
+  return;
+ }
+ if(act==="mlink"){copy(base+"?m="+id+"."+me.own[id],b);return}
+ if(act==="cp"){copy(b.dataset.t,b);return}
+});
+function alertBox(id,m){flash[id]='<div class="msg err">'+esc(m)+'</div>';detail()}
+
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;dirF=b.dataset.d;
+ document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.k;open=null;flash={};render()});
+$("prev").addEventListener("click",()=>{monday.setDate(monday.getDate()-7);week()});
+$("next").addEventListener("click",()=>{monday.setDate(monday.getDate()+7);week()});
+
+/* ===== 发起拼车 ===== */
+let fdir="go";
+const maxD=new Date();maxD.setDate(maxD.getDate()+30);
+$("fdate").value=TODAY;$("fdate").min=TODAY;$("fdate").max=key(maxD);
+$("fwho").value=me.who||"";
+$("open").addEventListener("click",()=>{$("form").classList.toggle("on")});
+$("fdir").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fdir=b.dataset.d;
+ $("fdir").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("fsub").addEventListener("click",async()=>{
+ const who=$("fwho").value.trim(),fare=$("ffare").value.trim(),d=$("fdate").value,t1=$("ft1").value;
+ const err=m=>{$("fres").innerHTML='<div class="msg err">'+esc(m)+'</div>'};
+ if(!who)return err("请填写群昵称，方便别人认出你");
+ if(!d||!t1)return err("请填写日期和出发时间");
+ if(fare&&!/^\d{1,3}$/.test(fare))return err("人均请填数字，或留空");
+ const a={p_dir:fdir,p_port:$("fport").value,p_d:d,p_t1:t1,p_t2:$("ft2").value||"",p_want:+$("fwant").value,p_fare:fare?+fare:null,p_who:who,p_note:$("fnote").value.trim()};
+ $("fsub").disabled=true;
+ try{
+  const r=await api("carpool_create",a);
+  me.own[r.id]=r.token;me.who=who;save();
+  const x={port:a.p_port,dir:a.p_dir};
+  const msg=[tagLine(x),"路线："+route(a.p_dir,a.p_port),"日期："+dlabel(d),"时间："+t1+(a.p_t2?"–"+a.p_t2:""),"还差："+a.p_want+"人","人均："+(a.p_fare?"HK$"+a.p_fare:"待定"),a.p_note?"备注："+a.p_note:"","在这里加入："+base].filter(Boolean).join("\n");
+  const link=base+"?m="+r.id+"."+r.token;
+  $("fres").innerHTML='<div class="msg">已发布。把下面这段发到群里：</div><pre>'+esc(msg)+'</pre><button class="btn" id="cpm">复制群消息</button>'
+   +'<div class="msg" style="margin-top:14px">这台手机已经记住你是发起人，可以直接在卡片上点“管理”。换手机时用这个管理链接（只发给自己，例如文件传输助手）：</div><pre>'+esc(link)+'</pre><button class="btn" id="cpl">复制管理链接</button>';
+  $("cpm").onclick=e=>copy(msg,e.currentTarget);$("cpl").onclick=e=>copy(link,e.currentTarget);
+  $("fsub").disabled=false;
+  sel=d;const md=parse(d);monday=new Date(md);monday.setDate(md.getDate()-((md.getDay()+6)%7));
+  await load();
+ }catch(e){$("fsub").disabled=false;err(e.message)}
+});
+
+load();
+setInterval(()=>{if(document.visibilityState==="visible"&&!open)load()},60000);
+}
+</script>
+</body>
+</html>
