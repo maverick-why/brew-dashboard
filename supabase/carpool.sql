@@ -15,7 +15,7 @@ create table if not exists public.carpool_trips (
   want        int  not null check (want between 1 and 4),          -- 想再找几人
   fare        int  check (fare is null or fare between 1 and 999),
   car         text not null default '待约车' check (car in ('待约车','已约车')),
-  plate       text check (plate is null or plate ~ '^[0-9A-Za-z]{1,2}$'),
+  plate       text check (plate is null or plate ~ '^[0-9A-Z]{1,8}$'),
   who         text not null check (char_length(who) between 1 and 20),
   note        text check (note is null or char_length(note) <= 60),
   st          text not null default '找人中' check (st in ('找人中','已满','已取消')),

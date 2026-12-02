@@ -229,7 +229,7 @@ function card(x){
  const st=expired(x)?"已过期":status(x), id=esc(x.id);
  const cls=x.st==="已取消"?"card cx":(st!=="找人中"?"card full":"card");
  const time=esc(x.t1)+(x.t2?"–"+esc(x.t2):"");
- const plate=x.car==="已约车"?(x.plate?"尾号 "+esc(x.plate):"待更新"):"—";
+ const plate=x.car==="已约车"?(x.plate?esc(x.plate):"待更新"):"—";
  const js=(x.joins||[]);
  const joined=js.length?js.map(j=>esc(j.who)+" "+esc(j.n)+"人").join("、"):"暂无";
  let h='<div class="'+cls+'" id="c-'+id+'"><div class="r1"><span class="t">'+time+'</span><span class="tags">'
@@ -267,7 +267,7 @@ function managePanel(x){
  return '<div class="panel">'
   +'<div class="two"><div class="f"><label for="mw-'+id+'">一共要找几人</label><select id="mw-'+id+'">'+o+'</select></div>'
   +'<div class="f"><label for="mc-'+id+'">约车状态</label><select id="mc-'+id+'"><option'+(x.car==="待约车"?" selected":"")+'>待约车</option><option'+(x.car==="已约车"?" selected":"")+'>已约车</option></select></div></div>'
-  +'<div class="two"><div class="f"><label for="mp-'+id+'">车牌尾号（2位）</label><input id="mp-'+id+'" maxlength="2" value="'+esc(x.plate||"")+'"></div>'
+  +'<div class="two"><div class="f"><label for="mp-'+id+'">车牌</label><input id="mp-'+id+'" maxlength="9" autocapitalize="characters" placeholder="例如 AB1234" value="'+esc(x.plate||"")+'"></div>'
   +'<div class="f"><label for="mf-'+id+'">人均港币</label><input id="mf-'+id+'" inputmode="numeric" value="'+esc(x.fare||"")+'"></div></div>'
   +'<div class="f"><label for="mn-'+id+'">备注</label><input id="mn-'+id+'" maxlength="60" value="'+esc(x.note||"")+'"></div>'
   +(kick?'<div class="f"><label>已加入的人</label>'+kick+'</div>':'')
@@ -332,7 +332,7 @@ $("detail").addEventListener("click",async e=>{
    p_want:act==="save"?+$("mw-"+id).value:x.want,
    p_st:act==="st"?b.dataset.st:x.st,
    p_car:act==="save"?$("mc-"+id).value:x.car,
-   p_plate:act==="save"?$("mp-"+id).value.trim():(x.plate||""),
+   p_plate:act==="save"?$("mp-"+id).value.replace(/\s+/g,"").toUpperCase():(x.plate||""),
    p_fare:fare&&/^\d+$/.test(fare)?+fare:null,
    p_note:act==="save"?$("mn-"+id).value.trim():(x.note||"")};
   b.disabled=true;
