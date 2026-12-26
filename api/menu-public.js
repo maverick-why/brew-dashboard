@@ -5,6 +5,19 @@ const mybeerHandler = require("./_lib/mybeer-handler");
 
 const KEY = "brew_dash_menu_v1";
 
+// 店内屏幕每 5 秒刷新一次。让 Vercel CDN 共用同一份结果 20 秒，省下重复计算；
+// 后台改动最多晚约 25 秒上屏。浏览器本身不缓存。
+const CDN_SECONDS = 20;
+
+// 只缓存完整的成功结果；数据库出错时的残缺结果不缓存，下次刷新立即重试
+function sendOk(res, body, complete) {
+  if (complete) {
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    res.setHeader("Vercel-CDN-Cache-Control", `max-age=${CDN_SECONDS}`);
+  }
+  return res.status(200).end(JSON.stringify(body));
+}
+
 let redis;
 function getRedis() {
   if (!redis) {
@@ -96,7 +109,7 @@ function normalizePosterItem(row) {
   };
 }
 
-async function loadPosterItems() {
+async function loadPosterItems(state) {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
@@ -113,6 +126,7 @@ async function loadPosterItems() {
       .filter((item) => isActivePosterNow(item, now))
       .map(normalizePosterItem);
   } catch (_) {
+    state.complete = false;
     return [];
   }
 }
@@ -127,7 +141,7 @@ function normalizeFunFactItem(row) {
   };
 }
 
-async function loadFunFactItems() {
+async function loadFunFactItems(state) {
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
@@ -140,6 +154,7 @@ async function loadFunFactItems() {
     if (error) throw error;
     return (data || []).map(normalizeFunFactItem);
   } catch (_) {
+    state.complete = false;
     return [];
   }
 }
@@ -149,15 +164,17 @@ module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
 
+  const state = { complete: true };
+
   try {
     if (req.query && req.query.poster === "1") {
-      const posterItems = await loadPosterItems();
-      return res.status(200).end(JSON.stringify({ ok: true, items: posterItems }));
+      const posterItems = await loadPosterItems(state);
+      return sendOk(res, { ok: true, items: posterItems }, state.complete);
     }
 
     if (req.query && req.query.funfacts === "1") {
-      const funFactItems = await loadFunFactItems();
-      return res.status(200).end(JSON.stringify({ ok: true, items: funFactItems }));
+      const funFactItems = await loadFunFactItems(state);
+      return sendOk(res, { ok: true, items: funFactItems }, state.complete);
     }
 
     const r = getRedis();
@@ -200,11 +217,12 @@ module.exports = async (req, res) => {
     // 以 Supabase sponsor_records 为唯一权威来源，先清空再覆盖
     try {
       const supabase = getSupabase();
-      const { data: sponsors } = await supabase
+      const { data: sponsors, error } = await supabase
         .from('sponsor_records')
         .select('tap_no, sponsor_name')
         .eq('status', 'live')
         .gt('expire_at', new Date().toISOString());
+      if (error) state.complete = false;
       // 清空所有 sponsor_name（防止 Redis 缓存残留旧数据）
       for (const item of items) item.sponsor_name = null;
       for (const s of sponsors || []) {
@@ -213,9 +231,10 @@ module.exports = async (req, res) => {
       }
     } catch (_) {
       // Supabase 不可用时不影响主菜单数据
+      state.complete = false;
     }
 
-    return res.status(200).end(JSON.stringify({ ok: true, tapCount, zonesSwapped, items }));
+    return sendOk(res, { ok: true, tapCount, zonesSwapped, items }, state.complete);
   } catch (e) {
     return res.status(500).end(JSON.stringify({ ok: false, error: String(e.message || e) }));
   }
