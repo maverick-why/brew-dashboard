@@ -1,6 +1,7 @@
 // /api/menu-edit.js  —  admin only, GET=load POST=save
 const Redis = require("ioredis");
 const { getSupabase } = require("./_lib/supabase");
+const { purgeMenuCache } = require("./_lib/menu-cache");
 
 const KEY = "brew_dash_menu_v1";
 
@@ -76,6 +77,7 @@ module.exports = async (req, res) => {
       }
       const r = getRedis();
       await r.set(KEY, JSON.stringify(data));
+      await purgeMenuCache();
       return res.status(200).end(JSON.stringify({ ok: true }));
     } catch (e) {
       return res.status(500).end(JSON.stringify({ ok: false, error: String(e.message || e) }));

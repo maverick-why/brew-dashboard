@@ -2,6 +2,7 @@ const { handleOptions, getQuery, readJsonBody } = require('./_lib/http');
 const { ok, error } = require('./_lib/response');
 const { getSupabase } = require('./_lib/supabase');
 const { verifyAdmin } = require('./_lib/admin-auth');
+const { purgeMenuCache } = require('./_lib/menu-cache');
 const Redis = require('ioredis');
 const crypto = require('crypto');
 
@@ -211,6 +212,7 @@ module.exports = async function handler(req, res) {
           })
           .eq('id', id);
         if (dbError) throw dbError;
+        await purgeMenuCache();
         return ok(res, { status: newStatus });
       }
 
@@ -232,6 +234,7 @@ module.exports = async function handler(req, res) {
           if (dbError.code === '23505') return error(res, 409, '该酒头已被冠名');
           throw dbError;
         }
+        await purgeMenuCache();
         return ok(res, { status: 'live' });
       }
 
@@ -264,6 +267,7 @@ module.exports = async function handler(req, res) {
             }
           }
         } catch { /* Redis failure is non-fatal */ }
+        await purgeMenuCache();
         return ok(res, { deleted: true, tap_no: record.tap_no });
       }
 
@@ -298,6 +302,7 @@ module.exports = async function handler(req, res) {
             }
           } catch { /* Redis failure is non-fatal */ }
         }
+        await purgeMenuCache();
         return ok(res, { tapNo, active });
       }
 
@@ -338,6 +343,7 @@ module.exports = async function handler(req, res) {
         }
         const { data, error: dbError } = await query;
         if (dbError) throw dbError;
+        await purgeMenuCache();
         return ok(res, data);
       }
 
@@ -349,6 +355,7 @@ module.exports = async function handler(req, res) {
           .delete()
           .eq('id', id);
         if (dbError) throw dbError;
+        await purgeMenuCache();
         return ok(res, { deleted: true });
       }
 
@@ -383,6 +390,7 @@ module.exports = async function handler(req, res) {
         }
         const { data, error: dbError } = await query;
         if (dbError) throw dbError;
+        await purgeMenuCache();
         return ok(res, data);
       }
 
@@ -394,6 +402,7 @@ module.exports = async function handler(req, res) {
           .delete()
           .eq('id', id);
         if (dbError) throw dbError;
+        await purgeMenuCache();
         return ok(res, { deleted: true });
       }
 

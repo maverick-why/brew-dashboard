@@ -3,6 +3,7 @@
   "private": true,
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",
+    "@vercel/functions": "^4.0.8",
     "ioredis": "^5.4.1",
     "node-fetch": "^2.7.0"
   }

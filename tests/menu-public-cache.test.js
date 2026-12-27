@@ -48,6 +48,7 @@ for (const q of [{}, { poster: "1" }, { funfacts: "1" }]) {
     assert.equal(JSON.parse(r.body).ok, true);
     assert.equal(r.headers["vercel-cdn-cache-control"], "max-age=20");
     assert.equal(r.headers["cache-control"], "public, max-age=0, must-revalidate");
+    assert.equal(r.headers["vercel-cache-tag"], "menu-public");
   });
   test(`partial result is never cached ${name}`, async () => {
     env.dbFails = true;

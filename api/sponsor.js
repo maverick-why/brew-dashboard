@@ -5,6 +5,7 @@ const { getSupabase } = require('./_lib/supabase');
 const { PospalClient } = require('./_lib/pospal');
 const { reviewContent, generateReviewToken, verifyReviewToken } = require('./_lib/claude');
 const { lookupCache, writeCache } = require('./_lib/member-cache');
+const { purgeMenuCache } = require('./_lib/menu-cache');
 
 async function handleReviewContent(req, res) {
   try {
@@ -145,6 +146,7 @@ module.exports = async function handler(req, res) {
       .update({ status: finalStatus })
       .eq('id', recordId);
 
+    await purgeMenuCache();
     return ok(res, { status: finalStatus });
   } catch (err) {
     return error(res, 500, err.message || 'Internal server error');

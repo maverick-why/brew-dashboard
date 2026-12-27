@@ -3,10 +3,12 @@ const Redis = require("ioredis");
 const { getSupabase } = require("./_lib/supabase");
 const mybeerHandler = require("./_lib/mybeer-handler");
 
+const { MENU_TAG } = require("./_lib/menu-cache");
+
 const KEY = "brew_dash_menu_v1";
 
 // 店内屏幕每 5 秒刷新一次。让 Vercel CDN 共用同一份结果 20 秒，省下重复计算；
-// 后台改动最多晚约 25 秒上屏。浏览器本身不缓存。
+// 后台保存时会立刻清掉（见 _lib/menu-cache.js），所以改动仍在下次刷新就上屏。浏览器本身不缓存。
 const CDN_SECONDS = 20;
 
 // 只缓存完整的成功结果；数据库出错时的残缺结果不缓存，下次刷新立即重试
@@ -14,6 +16,7 @@ function sendOk(res, body, complete) {
   if (complete) {
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.setHeader("Vercel-CDN-Cache-Control", `max-age=${CDN_SECONDS}`);
+    res.setHeader("Vercel-Cache-Tag", MENU_TAG);
   }
   return res.status(200).end(JSON.stringify(body));
 }
