@@ -3,32 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Your Weekend in Shenzhen — Chrono Brewery</title>
+<title>Getting there from Discovery Bay | DB BREW</title>
+<script>if(new URLSearchParams(location.search).get("lang")==="zh")document.documentElement.lang="zh-Hant"</script>
+<link rel="stylesheet" href="/brand/brand.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --ink:       #0f0e0c;
-    --paper:     #f7f4ef;
-    --amber:     #c8860a;
-    --amber-lt:  #f0c96b;
-    --warm-mid:  #e8dfc8;
-    --warm-dk:   #b8a98a;
-    --white:     #ffffff;
     --gap:       clamp(2rem, 5vw, 4rem);
   }
 
   html { scroll-behavior: smooth; }
 
   body {
-    background: var(--ink);
-    color: var(--paper);
-    font-family: "Inter", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
     font-size: clamp(15px, 1.6vw, 17px);
     line-height: 1.65;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* HERO */
@@ -75,26 +69,25 @@
   }
 
   .eyebrow {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: clamp(0.62rem, 1.1vw, 0.75rem);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--amber-lt);
+    
+    color: var(--accent);
     margin-bottom: 1.2rem;
   }
 
   .hero-title {
-    font-family: "DM Serif Display", Georgia, serif;
+    font-family: var(--display);
     font-size: clamp(3rem, 8vw, 7rem);
     line-height: 1.0;
-    color: var(--white);
+    color: var(--ink);
     margin-bottom: 1.4rem;
   }
-  .hero-title em { font-style: italic; color: var(--amber-lt); }
+  .hero-title em { font-style: italic; color: var(--accent); }
 
   .hero-sub {
     font-size: clamp(0.95rem, 1.5vw, 1.1rem);
-    color: var(--warm-mid);
+    color: var(--soft);
     max-width: 500px;
     line-height: 1.75;
     margin-bottom: 2.5rem;
@@ -104,30 +97,28 @@
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    background: var(--amber);
-    color: var(--ink);
-    font-family: "JetBrains Mono", monospace;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--body);
     font-size: 0.78rem;
     font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    
     text-decoration: none;
     padding: 0.85rem 1.8rem;
     border-radius: 2px;
     transition: background 0.2s, transform 0.15s;
   }
-  .cta-btn:hover { background: var(--amber-lt); transform: translateY(-2px); }
+  .cta-btn:hover { background: var(--accent); transform: translateY(-2px); }
 
   .scroll-hint {
     position: absolute;
     bottom: 2.5rem; right: clamp(2rem,6vw,5rem);
     z-index: 2;
     writing-mode: vertical-rl;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: 0.6rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--warm-dk);
+    
+    color: var(--soft);
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -135,7 +126,7 @@
   .scroll-hint::before {
     content: "";
     display: block; width: 1px; height: 40px;
-    background: var(--warm-dk);
+    background: var(--soft);
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
@@ -148,32 +139,31 @@
   }
 
   .section-label {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: 0.66rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--amber);
+    
+    color: var(--ink);
     margin-bottom: 0.5rem;
   }
 
   h2 {
-    font-family: "DM Serif Display", serif;
+    font-family: var(--display);
     font-size: clamp(2rem, 4vw, 3.2rem);
     line-height: 1.1;
-    color: var(--white);
+    color: var(--ink);
     margin-bottom: 1rem;
   }
-  h2 em { font-style: italic; color: var(--amber-lt); }
+  h2 em { font-style: italic; color: var(--accent); }
 
   .lead {
     font-size: clamp(1rem,1.5vw,1.1rem);
-    color: var(--warm-mid);
+    color: var(--soft);
     max-width: 620px;
     line-height: 1.75;
     margin-bottom: 2.5rem;
   }
 
-  .rule { width:100%; height:1px; background:rgba(200,180,140,0.12); border:none; }
+  .rule { width:100%; height:1px; background:var(--line); border:none; }
 
   /* ABOUT GRID */
   .about-grid {
@@ -192,61 +182,60 @@
   .about-photo.tall { grid-row: span 2; min-height: 420px; }
   .about-stats {
     padding: 2.5rem;
-    background: rgba(255,255,255,0.03);
+    background: transparent;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 1.5rem;
   }
   .stat-num {
-    font-family: "DM Serif Display", serif;
+    font-family: var(--display);
     font-size: 3.5rem;
-    color: var(--amber-lt);
+    color: var(--accent);
     line-height: 1;
   }
-  .stat-label { font-size: 0.82rem; color: var(--warm-dk); }
+  .stat-label { font-size: 0.82rem; color: var(--soft); }
 
   /* TRANSPORT */
   .transport-box {
-    border: 1px solid rgba(200,180,140,0.15);
+    border: 1px solid var(--line);
     border-radius: 4px;
     overflow: hidden;
     margin-top: 1rem;
   }
   .transport-head {
-    background: var(--amber);
-    color: var(--ink);
+    background: var(--ink);
+    color: var(--cream);
     padding: 0.9rem 1.8rem;
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: 0.73rem;
     font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    
   }
   .steps { padding: 2rem 1.8rem; display: flex; flex-direction: column; }
   .step { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 1.2rem; }
   .dot-col { display: flex; flex-direction: column; align-items: center; }
   .dot {
     width: 0.9rem; height: 0.9rem; border-radius: 50%;
-    background: var(--amber); flex-shrink: 0; margin-top: 0.25rem; z-index:1;
+    background: var(--ink); flex-shrink: 0; margin-top: 0.25rem; z-index:1;
   }
-  .dot.end { background: var(--amber-lt); box-shadow: 0 0 0 3px rgba(240,201,107,0.25); }
-  .line { flex:1; width:1px; background:rgba(200,134,10,0.3); min-height: 1.6rem; }
+  .dot.end { background: var(--accent); box-shadow: 0 0 0 3px var(--line); }
+  .line { flex:1; width:1px; background:var(--line); min-height: 1.6rem; }
   .step-body { padding-bottom: 1.8rem; }
-  .step-title { font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 0.2rem; }
-  .step-meta { font-size: 0.84rem; color: var(--warm-dk); line-height: 1.65; }
+  .step-title { font-size: 1rem; font-weight: 600; color: var(--ink); margin-bottom: 0.2rem; }
+  .step-meta { font-size: 0.84rem; color: var(--soft); line-height: 1.65; }
   .badge {
     display: inline-block;
-    background: rgba(200,134,10,0.15);
-    border: 1px solid rgba(200,134,10,0.4);
-    color: var(--amber-lt);
-    font-family: "JetBrains Mono", monospace;
+    background: var(--line);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    font-family: var(--body);
     font-size: 0.68rem;
     padding: 0.15rem 0.5rem;
     border-radius: 2px;
     margin-top: 0.4rem;
     margin-right: 0.3rem;
-    letter-spacing: 0.05em;
+    
   }
 
   /* BUS GRID */
@@ -257,31 +246,31 @@
     margin-top: 2.5rem;
   }
   .bus-card {
-    border: 1px solid rgba(200,180,140,0.13);
+    border: 1px solid var(--line);
     border-radius: 4px;
     overflow: hidden;
   }
   .bus-head {
     padding: 0.85rem 1.2rem;
-    background: rgba(200,134,10,0.08);
-    border-bottom: 1px solid rgba(200,180,140,0.12);
+    background: var(--line);
+    border-bottom: 1px solid var(--line);
   }
-  .bus-name { font-size: 1rem; font-weight: 600; color: var(--white); }
-  .bus-info { font-size: 0.75rem; color: var(--warm-dk); margin-top: 0.1rem; }
+  .bus-name { font-size: 1rem; font-weight: 600; color: var(--ink); }
+  .bus-info { font-size: 0.75rem; color: var(--soft); margin-top: 0.1rem; }
   .bus-times { padding: 1rem 1.2rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .chip {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: 0.7rem;
     padding: 0.22rem 0.5rem;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(200,180,140,0.12);
+    background: transparent;
+    border: 1px solid var(--line);
     border-radius: 2px;
-    color: var(--warm-mid);
+    color: var(--soft);
   }
   .chip.rec {
-    background: rgba(200,134,10,0.18);
-    border-color: rgba(200,134,10,0.45);
-    color: var(--amber-lt);
+    background: var(--line);
+    border-color: var(--line);
+    color: var(--accent);
   }
 
   /* ITINERARY */
@@ -292,16 +281,16 @@
     gap: 0 2rem;
   }
   .itin-time {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: 0.78rem;
-    color: var(--amber);
+    color: var(--ink);
     text-align: right;
     padding-top: 0.2rem;
     line-height: 1.5;
   }
   .itin-body {
     padding-bottom: 2.5rem;
-    border-left: 1px solid rgba(200,134,10,0.22);
+    border-left: 1px solid var(--line);
     padding-left: 1.8rem;
     position: relative;
   }
@@ -311,30 +300,29 @@
     left: -5px; top: 0.3rem;
     width: 9px; height: 9px;
     border-radius: 50%;
-    background: var(--amber);
-    border: 2px solid var(--ink);
+    background: var(--ink);
+    border: 2px solid var(--paper);
   }
   .itin-row.star .itin-body::before {
-    background: var(--amber-lt);
+    background: var(--accent);
     width: 13px; height: 13px;
     left: -7px;
-    box-shadow: 0 0 0 4px rgba(240,201,107,0.18);
+    box-shadow: 0 0 0 4px var(--line);
   }
   .itin-tag {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--body);
     font-size: 0.62rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--amber);
+    
+    color: var(--ink);
     margin-bottom: 0.3rem;
   }
   .itin-title {
-    font-family: "DM Serif Display", serif;
+    font-family: var(--display);
     font-size: 1.3rem;
-    color: var(--white);
+    color: var(--ink);
     margin-bottom: 0.4rem;
   }
-  .itin-desc { font-size: 0.88rem; color: var(--warm-mid); line-height: 1.72; max-width: 540px; }
+  .itin-desc { font-size: 0.88rem; color: var(--soft); line-height: 1.72; max-width: 540px; }
   .itin-photo { margin-top: 1rem; border-radius: 3px; overflow: hidden; max-width: 460px; }
   .itin-photo img { width:100%; display:block; object-fit:cover; max-height:240px; transition:transform 0.5s; }
   .itin-photo:hover img { transform: scale(1.03); }
@@ -347,24 +335,24 @@
     margin-top: 2rem;
   }
   .nearby-card {
-    border: 1px solid rgba(200,180,140,0.12);
+    border: 1px solid var(--line);
     border-radius: 3px;
     padding: 1.4rem;
-    background: rgba(255,255,255,0.02);
+    background: transparent;
     transition: border-color 0.2s, background 0.2s;
   }
   .nearby-card:hover {
-    border-color: rgba(200,134,10,0.38);
-    background: rgba(200,134,10,0.04);
+    border-color: var(--line);
+    background: var(--line);
   }
   .nearby-icon { font-size: 1.5rem; margin-bottom: 0.7rem; display: block; }
-  .nearby-name { font-weight: 600; color: var(--white); font-size: 0.98rem; margin-bottom: 0.12rem; }
+  .nearby-name { font-weight: 600; color: var(--ink); font-size: 0.98rem; margin-bottom: 0.12rem; }
   .nearby-sub {
-    font-size: 0.7rem; color: var(--amber);
-    font-family: "JetBrains Mono", monospace;
-    margin-bottom: 0.5rem; letter-spacing: 0.04em;
+    font-size: 0.7rem; color: var(--ink);
+    font-family: var(--body);
+    margin-bottom: 0.5rem; 
   }
-  .nearby-desc { font-size: 0.82rem; color: var(--warm-dk); line-height: 1.6; }
+  .nearby-desc { font-size: 0.82rem; color: var(--soft); line-height: 1.6; }
 
   /* PHOTO STRIP */
   .photo-strip {
@@ -380,66 +368,9 @@
   .photo-strip img:hover { transform: scale(1.03); }
   .photo-strip .wide { grid-column: span 2; aspect-ratio: 16/9; }
 
-  /* FOOTER */
-  .footer {
-    max-width: 1100px; margin: 0 auto;
-    padding: var(--gap) clamp(1.5rem,6vw,5rem);
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 3rem;
-    align-items: end;
-  }
-  .footer-brand {
-    font-family: "DM Serif Display", serif;
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    color: var(--white);
-    line-height: 1.1;
-  }
-  .footer-brand span {
-    display: block;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.68rem;
-    color: var(--warm-dk);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-top: 0.3rem;
-    font-style: normal;
-  }
-  .footer-details { font-size: 0.84rem; color: var(--warm-dk); line-height: 2; margin-top: 1rem; }
-  .footer-right { text-align: right; }
-  .wa-btn {
-    display: inline-flex;
-    align-items: center; gap: 0.6rem;
-    background: #25D366; color: #fff;
-    text-decoration: none;
-    padding: 0.8rem 1.5rem;
-    border-radius: 2px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.76rem; font-weight: 500;
-    letter-spacing: 0.08em;
-    transition: opacity 0.2s, transform 0.15s;
-    margin-bottom: 0.8rem;
-  }
-  .wa-btn:hover { opacity: 0.88; transform: translateY(-2px); }
-  .footer-hours {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.7rem; color: var(--warm-dk);
-    letter-spacing: 0.08em; line-height: 1.9;
-  }
-  .footer-bottom {
-    background: rgba(255,255,255,0.03);
-    border-top: 1px solid rgba(200,180,140,0.1);
-    padding: 1.2rem clamp(1.5rem,6vw,5rem);
-    display: flex; justify-content: space-between;
-    font-size: 0.7rem; color: var(--warm-dk);
-    font-family: "JetBrains Mono", monospace;
-    letter-spacing: 0.08em;
-  }
-
   @media (max-width: 700px) {
-    .about-grid, .bus-grid, .footer { grid-template-columns: 1fr; }
+    .about-grid, .bus-grid { grid-template-columns: 1fr; }
     .about-photo.tall { grid-row: auto; min-height: 280px; }
-    .footer-right { text-align: left; }
     .itin-row { grid-template-columns: 4rem 1fr; gap: 0 1rem; }
     .itin-body { padding-left: 1.2rem; }
     .photo-strip { grid-template-columns: 1fr 1fr; }
@@ -450,38 +381,59 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+
+  /* DB BREW shared look */
+  html:lang(zh-Hant) :is(h1,h2){font-weight:700;letter-spacing:0}
+  html:lang(zh-Hant) .hero-title{font-size:clamp(44px,6vw,80px);line-height:1.15}
+  .hero{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1320px;margin:0 auto;padding:clamp(28px,4vw,56px) clamp(20px,4vw,56px)}
+  .hero-bg{position:static;order:2;aspect-ratio:4/3}
+  .hero-title,h2{font-weight:500;letter-spacing:-.02em}
+  .hero-title{font-size:clamp(50px,7vw,96px)}
+  h2{font-size:clamp(38px,4.4vw,62px)}
+  .hero-title em,h2 em{font-style:normal;color:inherit}
+  .eyebrow,.section-label{font-size:16px;color:var(--accent)}
+  .cta-btn{border-radius:30px;font-size:15px;padding:14px 28px;border:1px solid var(--ink)}
+  .cta-btn:hover{background:var(--paper);color:var(--ink);transform:none}
+  .wrap{max-width:1320px;padding-inline:clamp(20px,4vw,56px)}
+  .transport-head,.badge,.chip,.itin-tag,.nearby-sub,.stat-label,.bus-info,.step-meta,.itin-desc,.nearby-desc{font-size:14px}
+  .itin-time{font-size:16px}
+  .chip.rec{background:var(--ink);color:var(--cream)}
+  .itin-title{font-size:26px;font-weight:500;line-height:1.2}
+  .transport-box,.bus-card,.nearby-card,.itin-photo{border-radius:4px}
+  .stat-num{font-weight:500;color:var(--ink);font-variant-numeric:lining-nums}
+  .badge,.bus-head{background:var(--tint)}
+  @media (min-width:900px){.nearby-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero-bg{order:0}}
 </style>
 </head>
 <body>
+<script>/* links follow the language on screen */document.addEventListener("click",function(e){var a=e.target.closest(".sb a,.sb-foot a");if(a&&/lang=/.test(a.href))a.href=a.href.replace(/lang=\w+/,"lang="+(document.documentElement.lang.slice(0,2)==="zh"?"zh":"en"))},true)</script><div class="sb" role="banner"><div class="sb-in"><a class="sb-logo" href="https://club.dbbrewbeer.com/?lang=en" aria-label="DB BREW 時光釀造所"></a><div class="sb-links" role="navigation" aria-label="Main"><a href="https://club.dbbrewbeer.com/?lang=en"><span class="sb-e">This month</span><span class="sb-z">本月酒單</span></a><a href="https://dashboard.dbbrewbeer.com/mybeer?lang=en"><span class="sb-e">Custom cans</span><span class="sb-z">定制酒標</span></a><a href="https://club.dbbrewbeer.com/about?lang=en#bay"><span class="sb-e">Discovery Bay</span><span class="sb-z">愉景灣</span></a><a href="https://club.dbbrewbeer.com/about?lang=en#bar" aria-current="page"><span class="sb-e">Visit</span><span class="sb-z">深圳門店</span></a><a href="https://club.dbbrewbeer.com/about?lang=en#us"><span class="sb-e">About</span><span class="sb-z">關於我們</span></a></div><div class="sb-side"><button type="button" id="lang" class="sb-lang" aria-label="Switch language 切換語言"><span class="sb-e">繁中</span><span class="sb-z">EN</span></button></div></div></div><script src="/brand/brand.js"></script>
 
 <!-- HERO -->
 <div class="hero">
   <div class="hero-bg">
-    <img class="main" src="/db-invite-hero-1.webp" alt="Chrono Brewery exterior at night">
+    <img class="main" src="/db-invite-hero-1.webp" alt="DB BREW exterior at night">
     <img src="/db-invite-hero-2.webp" alt="時光釀造所 sign">
     <img src="/db-invite-hero-3.webp" alt="Beer glass at taps">
   </div>
-  <div class="hero-overlay"></div>
   <div class="hero-content">
-    <p class="eyebrow">Discovery Bay → Shenzhen &nbsp;·&nbsp; A Weekend Worth Crossing For</p>
-    <h1 class="hero-title">Brew Your<br><em>Weekend.</em></h1>
+    <p class="eyebrow"><span class="sb-e">Discovery Bay → Shenzhen &nbsp;·&nbsp; A Weekend Worth Crossing For</span><span class="sb-z">愉景灣 → 深圳，值得過關的一個週末</span></p>
+    <h1 class="hero-title"><span class="sb-e">Brew Your<br><em>Weekend.</em></span><span class="sb-z">過關，<br><em>喝一杯。</em></span></h1>
     <p class="hero-sub">
-      A craft brewery with its own fermentation tanks, 24 taps, and a beer brewed on-site — just over the border. We've mapped out the whole day so you don't have to think.
+      <span class="sb-e">A craft brewery with its own fermentation tanks, 27 taps, and a beer brewed on-site — just over the border. We've mapped out the whole day so you don't have to think.</span><span class="sb-z">過了關就到的精釀酒館：有自己的發酵罐、27 個酒頭，還有店內釀造的啤酒。一整天的行程，我們都替你安排好了。</span>
     </p>
     <a href="#transport" class="cta-btn">
-      <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      Plan My Visit
+      <span class="sb-e">Plan My Visit</span><span class="sb-z">看看怎麼來</span>
     </a>
   </div>
-  <div class="scroll-hint">Scroll</div>
 </div>
 
 <!-- ABOUT -->
 <div class="wrap">
-  <p class="section-label">Who We Are</p>
-  <h2>Craft beer,<br><em>brewed here.</em></h2>
+  <p class="section-label"><span class="sb-e">Who We Are</span><span class="sb-z">我們是誰</span></p>
+  <h2><span class="sb-e">Craft beer,<br><em>brewed here.</em></span><span class="sb-z">精釀啤酒，<br><em>就在這裏釀。</em></span></h2>
   <p class="lead">
-    時光釀造所 · Chrono Brewery opened in Nanshan, Shenzhen in June 2026. We brew our own beer on the premises — watch the fermentation tanks through the glass wall — and pour 24 taps of carefully curated craft beer from across China and beyond.
+    <span class="sb-e">DB BREW, 時光釀造所 in Chinese, opened in Nanshan, Shenzhen in June 2026. We brew our own beer on the premises — watch the fermentation tanks through the glass wall — and pour 27 taps of carefully curated craft beer from across China and beyond.</span><span class="sb-z">時光釀造所 2026 年 6 月在深圳南山開業。我們在店內自己釀酒，隔着玻璃就看得到發酵罐；27 個酒頭，供應自家和各地的精釀啤酒。</span>
   </p>
   <div class="about-grid">
     <div class="about-photo tall">
@@ -489,12 +441,12 @@
     </div>
     <div class="about-stats">
       <div>
-        <div class="stat-num">24</div>
-        <div class="stat-label">Taps on rotation</div>
+        <div class="stat-num">27</div>
+        <div class="stat-label"><span class="sb-e">Taps on rotation</span><span class="sb-z">個酒頭，輪換供應</span></div>
       </div>
       <div>
-        <div class="stat-num" style="font-size:2.2rem">17:00<br>—&nbsp;00:30</div>
-        <div class="stat-label">Open daily</div>
+        <div class="stat-num" style="font-size:2.2rem">18:00<br>—&nbsp;00:30</div>
+        <div class="stat-label"><span class="sb-e">Tuesday to Sunday</span><span class="sb-z">週二至週日</span></div>
       </div>
     </div>
     <div class="about-photo">
@@ -507,51 +459,51 @@
 
 <!-- TRANSPORT -->
 <div class="wrap" id="transport">
-  <p class="section-label">Getting Here</p>
-  <h2>Door to tap<br><em>in under 2 hours.</em></h2>
+  <p class="section-label"><span class="sb-e">Getting Here</span><span class="sb-z">怎麼來</span></p>
+  <h2><span class="sb-e">Door to tap<br><em>in under 2 hours.</em></span><span class="sb-z">從家門到酒頭，<br><em>不到兩小時。</em></span></h2>
   <p class="lead">
-    No car needed, no complicated transfers. A cross-border coach from Tung Chung drops you at Shenzhen Bay Port, and a short taxi ride brings you here.
+    <span class="sb-e">No car needed, no complicated transfers. A cross-border coach from Tung Chung drops you at Shenzhen Bay Port, and a short taxi ride brings you here.</span><span class="sb-z">不用開車，轉車也不複雜。從東涌坐跨境巴士到深圳灣口岸，過關後打車一會兒就到。</span>
   </p>
 
   <div class="transport-box">
-    <div class="transport-head">Discovery Bay → 時光釀造所 · Step by Step</div>
+    <div class="transport-head"><span class="sb-e">Discovery Bay → DB BREW, step by step</span><span class="sb-z">愉景灣 → 時光釀造所，一步一步來</span></div>
     <div class="steps">
 
       <div class="step">
         <div class="dot-col"><div class="dot"></div><div class="line"></div></div>
         <div class="step-body">
-          <div class="step-title">Discovery Bay → Tung Chung (東涌)</div>
-          <div class="step-meta">Take the DB Ferry or DB Bus to Tung Chung. Head to <strong style="color:#fff">Citygate (東薈城)</strong>, North Gate P3 bus terminus.</div>
-          <span class="badge">~20 min</span>
+          <div class="step-title"><span class="sb-e">Discovery Bay → Tung Chung (東涌)</span><span class="sb-z">愉景灣 → 東涌</span></div>
+          <div class="step-meta"><span class="sb-e">Take the DB Ferry or DB Bus to Tung Chung. Head to <strong>Citygate (東薈城)</strong>, North Gate P3 bus terminus.</span><span class="sb-z">從愉景灣坐船或巴士到東涌，再走到<strong>東薈城</strong>北門 P3 巴士站。</span></div>
+          <span class="badge"><span class="sb-e">~20 min</span><span class="sb-z">約 20 分鐘</span></span>
         </div>
       </div>
 
       <div class="step">
         <div class="dot-col"><div class="dot"></div><div class="line"></div></div>
         <div class="step-body">
-          <div class="step-title">Tung Chung → Shenzhen Bay Port (深圳灣口岸)</div>
-          <div class="step-meta">Board a cross-border coach. Two operators run this route daily — buy tickets in advance on the app. The coach crosses Shenzhen Bay Bridge directly, no stops.</div>
-          <span class="badge">~45–60 min</span>
-          <span class="badge">¥40–45 / person</span>
+          <div class="step-title"><span class="sb-e">Tung Chung → Shenzhen Bay Port (深圳灣口岸)</span><span class="sb-z">東涌 → 深圳灣口岸</span></div>
+          <div class="step-meta"><span class="sb-e">Board a cross-border coach. Two operators run this route daily — buy tickets in advance on the app. The coach crosses Shenzhen Bay Bridge directly, no stops.</span><span class="sb-z">坐跨境巴士。每天有兩家公司開這條線，建議先在 App 買票。巴士直接過深圳灣大橋，中途不停站。</span></div>
+          <span class="badge"><span class="sb-e">~45–60 min</span><span class="sb-z">約 45–60 分鐘</span></span>
+          <span class="badge"><span class="sb-e">RMB 50 / person</span><span class="sb-z">人民幣 50 元一位</span></span>
         </div>
       </div>
 
       <div class="step">
         <div class="dot-col"><div class="dot"></div><div class="line"></div></div>
         <div class="step-body">
-          <div class="step-title">Clear Immigration · Shenzhen Bay Port</div>
-          <div class="step-meta">Have your Home Return Permit (回鄉證) or passport ready. Shenzhen Bay is generally smooth and fast. Once through, you're in Shenzhen.</div>
-          <span class="badge">~15–30 min</span>
+          <div class="step-title"><span class="sb-e">Clear Immigration · Shenzhen Bay Port</span><span class="sb-z">在深圳灣口岸過關</span></div>
+          <div class="step-meta"><span class="sb-e">Have your Home Return Permit (回鄉證) or passport ready. Shenzhen Bay is generally smooth and fast. Once through, you're in Shenzhen.</span><span class="sb-z">準備好回鄉證或護照。深圳灣口岸通常過關很順。過了關，就到深圳了。</span></div>
+          <span class="badge"><span class="sb-e">~15–30 min</span><span class="sb-z">約 15–30 分鐘</span></span>
         </div>
       </div>
 
       <div class="step">
         <div class="dot-col"><div class="dot end"></div></div>
         <div class="step-body">
-          <div class="step-title">Taxi to Chrono Brewery · 時光釀造所</div>
-          <div class="step-meta">Take a taxi or Didi from the port exit. Show the driver: <strong style="color:#fff">南山智谷产业园 F座 1楼 107</strong></div>
-          <span class="badge">~15 min</span>
-          <span class="badge">~¥20–30</span>
+          <div class="step-title"><span class="sb-e">Taxi to DB BREW (時光釀造所)</span><span class="sb-z">打車到時光釀造所</span></div>
+          <div class="step-meta"><span class="sb-e">Take a taxi or Didi from the port exit. Show the driver: </span><span class="sb-z">從口岸出口坐的士或滴滴，把地址給司機看：</span><strong>南山智谷产业园 F座 1楼 107</strong></div>
+          <span class="badge"><span class="sb-e">~15 min</span><span class="sb-z">約 15 分鐘</span></span>
+          <span class="badge"><span class="sb-e">~RMB 20–30</span><span class="sb-z">約人民幣 20–30 元</span></span>
         </div>
       </div>
 
@@ -562,7 +514,7 @@
     <div class="bus-card">
       <div class="bus-head">
         <div class="bus-name">環島中港通</div>
-        <div class="bus-info">East Citygate (cable car stn) → Shenzhen Bay · ¥40</div>
+        <div class="bus-info"><span class="sb-e">East Citygate (cable car stn) → Shenzhen Bay, RMB 50</span><span class="sb-z">東薈城東面（纜車站）→ 深圳灣，人民幣 50 元</span></div>
       </div>
       <div class="bus-times">
         <span class="chip">07:45</span><span class="chip">08:45</span>
@@ -579,7 +531,7 @@
     <div class="bus-card">
       <div class="bus-head">
         <div class="bus-name">永東巴士</div>
-        <div class="bus-info">Citygate North Gate P3 → Shenzhen Bay · ¥45</div>
+        <div class="bus-info"><span class="sb-e">Citygate North Gate P3 → Shenzhen Bay, RMB 50</span><span class="sb-z">東薈城北門 P3 → 深圳灣，人民幣 50 元</span></div>
       </div>
       <div class="bus-times">
         <span class="chip">08:00</span><span class="chip">09:00</span>
@@ -594,8 +546,8 @@
       </div>
     </div>
   </div>
-  <p style="font-size:0.72rem;color:var(--warm-dk);margin-top:0.7rem;font-family:'JetBrains Mono',monospace;letter-spacing:.04em;">
-    ★ Recommended departure for a full day · Verify schedules before travel
+  <p style="font-size:14px;color:var(--soft);margin-top:0.7rem;">
+    <span class="sb-e">★ Recommended departure for a full day · Verify schedules before travel</span><span class="sb-z">★ 想玩一整天，建議坐這幾班。出發前請再核對班次。</span>
   </p>
 </div>
 
@@ -603,54 +555,54 @@
 
 <!-- ITINERARY -->
 <div class="wrap" id="itinerary">
-  <p class="section-label">Suggested Weekend Itinerary</p>
-  <h2>A day well<br><em>spent.</em></h2>
-  <p class="lead">Leave DB after breakfast, explore Nanshan in the afternoon, and end the evening exactly where you should — at the bar.</p>
+  <p class="section-label"><span class="sb-e">Suggested Weekend Itinerary</span><span class="sb-z">週末行程建議</span></p>
+  <h2><span class="sb-e">A day well<br><em>spent.</em></span><span class="sb-z">好好<br><em>玩一天。</em></span></h2>
+  <p class="lead"><span class="sb-e">Leave DB after breakfast, explore Nanshan in the afternoon, and end the evening exactly where you should — at the bar.</span><span class="sb-z">吃完早餐從愉景灣出發，下午逛南山，晚上到酒館坐下來喝一杯。</span></p>
 
   <div class="itin">
 
     <div class="itin-row">
       <div class="itin-time">09:30</div>
       <div class="itin-body">
-        <div class="itin-tag">Departure · Tung Chung</div>
-        <div class="itin-title">Board the Cross-Border Coach</div>
-        <p class="itin-desc">Catch the 09:45 (環島) or 10:00 (永東) from Tung Chung Citygate. Buy the night before to skip the queue. The Shenzhen Bay Bridge crossing is scenic — 36km over the Pearl River estuary.</p>
+        <div class="itin-tag"><span class="sb-e">Departure · Tung Chung</span><span class="sb-z">東涌出發</span></div>
+        <div class="itin-title"><span class="sb-e">Board the Cross-Border Coach</span><span class="sb-z">坐跨境巴士</span></div>
+        <p class="itin-desc"><span class="sb-e">Catch the 09:45 (環島) or 10:00 (永東) from Tung Chung Citygate. Buy the night before to skip the queue. Look out for the sea views as you cross Shenzhen Bay Bridge.</span><span class="sb-z">在東薈城坐 09:45 的環島，或 10:00 的永東。前一晚先買票，不用排隊。過深圳灣大橋時，記得看看窗外的海景。</span></p>
       </div>
     </div>
 
     <div class="itin-row">
       <div class="itin-time">11:00</div>
       <div class="itin-body">
-        <div class="itin-tag">Nanshan · History</div>
-        <div class="itin-title">南頭古城 Nantou Ancient City</div>
-        <p class="itin-desc">One of the oldest walled settlements in the Pearl River Delta, now a lively neighbourhood of restaurants, galleries, and local shops. Great for a wander and an early lunch — try the clay pot rice in the inner lanes.</p>
+        <div class="itin-tag"><span class="sb-e">Nanshan · History</span><span class="sb-z">南山，看歷史</span></div>
+        <div class="itin-title"><span class="sb-e">南頭古城 Nantou Ancient City</span><span class="sb-z">南頭古城</span></div>
+        <p class="itin-desc"><span class="sb-e">One of the oldest walled settlements in the Pearl River Delta, now a lively neighbourhood of restaurants, galleries, and local shops. Great for a wander and an early lunch — try the clay pot rice in the inner lanes.</span><span class="sb-z">珠三角很古老的一座城，現在城裏有餐廳、藝廊和小店。適合慢慢逛，順便早點吃午飯，可以試試巷子裏的煲仔飯。</span></p>
       </div>
     </div>
 
     <div class="itin-row">
       <div class="itin-time">13:30</div>
       <div class="itin-body">
-        <div class="itin-tag">Nanshan · Culture</div>
-        <div class="itin-title">華僑城 OCT Creative Park</div>
-        <p class="itin-desc">Shenzhen's original creative district — sculpture gardens, independent bookshops, art galleries, and some of the city's best coffee. A slow afternoon walk before the brewery opens.</p>
+        <div class="itin-tag"><span class="sb-e">Nanshan · Culture</span><span class="sb-z">南山，看文化</span></div>
+        <div class="itin-title"><span class="sb-e">華僑城 OCT Creative Park</span><span class="sb-z">華僑城創意文化園</span></div>
+        <p class="itin-desc"><span class="sb-e">Shenzhen's original creative district — sculpture gardens, independent bookshops, art galleries, and some of the city's best coffee. A slow afternoon walk before the brewery opens.</span><span class="sb-z">深圳最早的創意園區，有雕塑、獨立書店、藝廊和好咖啡。酒館開門前，下午在這裏慢慢走走。</span></p>
       </div>
     </div>
 
     <div class="itin-row">
       <div class="itin-time">15:30</div>
       <div class="itin-body">
-        <div class="itin-tag">Nanshan · Shopping</div>
-        <div class="itin-title">萬象城 MixC Nanshan</div>
-        <p class="itin-desc">Drop in for a coffee or a browse. The scale of Shenzhen malls is genuinely something — MixC alone is the size of several Hong Kong shopping centres. Good for picking up a few things before the evening.</p>
+        <div class="itin-tag"><span class="sb-e">Nanshan · Shopping</span><span class="sb-z">南山，逛商場</span></div>
+        <div class="itin-title"><span class="sb-e">萬象城 MixC Nanshan</span><span class="sb-z">南山萬象城</span></div>
+        <p class="itin-desc"><span class="sb-e">Drop in for a coffee or a browse. Shenzhen malls are big, and this one is good for picking up a few things before the evening.</span><span class="sb-z">進去喝杯咖啡，或者隨便逛逛。深圳的商場都很大，晚上之前想買點東西，這裏很方便。</span></p>
       </div>
     </div>
 
     <div class="itin-row star">
-      <div class="itin-time">17:00</div>
+      <div class="itin-time">18:00</div>
       <div class="itin-body">
-        <div class="itin-tag">★ Main Event · 南山智谷</div>
-        <div class="itin-title">時光釀造所 · Chrono Brewery</div>
-        <p class="itin-desc">We open at 5pm. Start with something from the tap wall — 24 options means there's always something new. Our house IPA <em>決心 (Resolve)</em> is brewed right here in the back. You can see the fermentation tanks through the glass.</p>
+        <div class="itin-tag"><span class="sb-e">★ Main Event · 南山智谷</span><span class="sb-z">★ 重頭戲，南山智谷</span></div>
+        <div class="itin-title"><span class="sb-e">DB BREW (時光釀造所)</span><span class="sb-z">時光釀造所</span></div>
+        <p class="itin-desc"><span class="sb-e">We open at 6pm, Tuesday to Sunday. Start with something from the tap wall — 27 options means there's always something new. Our house IPA <em>決心 (Resolve)</em> is brewed right here in the back. You can see the fermentation tanks through the glass.</span><span class="sb-z">週二至週日，晚上 6 點開門。先從酒牆上挑一杯，27 個酒頭，總有沒喝過的。IPA「決心」就在店後面釀，隔着玻璃看得到發酵罐。</span></p>
         <div class="itin-photo">
           <img src="/db-invite-itinerary.webp" alt="Beer glass in front of fermentation tanks">
         </div>
@@ -660,9 +612,9 @@
     <div class="itin-row">
       <div class="itin-time">22:00</div>
       <div class="itin-body">
-        <div class="itin-tag">Return</div>
-        <div class="itin-title">Head Back to the Border</div>
-        <p class="itin-desc">Shenzhen Bay Port closes at midnight — give yourself time. A Didi from the brewery to the border is about 15 minutes. The coach back to Tung Chung departs from the Hong Kong side.</p>
+        <div class="itin-tag"><span class="sb-e">Return</span><span class="sb-z">回程</span></div>
+        <div class="itin-title"><span class="sb-e">Head Back to the Border</span><span class="sb-z">回口岸</span></div>
+        <p class="itin-desc"><span class="sb-e">Shenzhen Bay Port closes at midnight — give yourself time. A Didi from the brewery to the border is about 15 minutes. The coach back to Tung Chung departs from the Hong Kong side.</span><span class="sb-z">深圳灣口岸半夜 12 點關閘，請預留時間。從酒館坐滴滴到口岸約 15 分鐘。回東涌的巴士在香港那邊上車。</span></p>
       </div>
     </div>
 
@@ -674,10 +626,10 @@
 <!-- PHOTO STRIP -->
 <div class="wrap" style="padding-bottom:0;">
   <div class="photo-strip">
-    <img src="/db-invite-strip-1.webp" alt="24 taps and menu screen" class="wide">
+    <img src="/db-invite-strip-1.webp" alt="27 taps and menu screen" class="wide">
     <img src="/db-invite-strip-2.webp" alt="Brewer at work">
     <img src="/db-invite-strip-3.webp" alt="Fermentation tanks close-up">
-    <img src="/db-invite-strip-4.webp" alt="Chrono Brewery sign at night">
+    <img src="/db-invite-strip-4.webp" alt="DB BREW sign at night">
   </div>
 </div>
 
@@ -685,45 +637,39 @@
 
 <!-- NEARBY -->
 <div class="wrap" id="nearby">
-  <p class="section-label">While You're in Nanshan</p>
-  <h2>Worth the<br><em>detour.</em></h2>
-  <p class="lead">Nanshan is one of Shenzhen's most walkable and varied districts. Here's what's around us.</p>
+  <p class="section-label"><span class="sb-e">While You're in Nanshan</span><span class="sb-z">來了南山，順便逛逛</span></p>
+  <h2><span class="sb-e">Worth the<br><em>detour.</em></span><span class="sb-z">附近還有<br><em>這些地方。</em></span></h2>
+  <p class="lead"><span class="sb-e">Nanshan is one of Shenzhen's most walkable and varied districts. Here's what's around us.</span><span class="sb-z">南山好逛，也很多樣。這些都在我們附近。</span></p>
   <div class="nearby-grid">
     <div class="nearby-card">
-      <span class="nearby-icon">🏯</span>
       <div class="nearby-name">南頭古城</div>
-      <div class="nearby-sub">Nantou Ancient City · ~10 min taxi</div>
-      <p class="nearby-desc">A 1,700-year-old walled city turned creative village. Lunch spots, local snacks, and architecture you won't find anywhere else in the city.</p>
+      <div class="nearby-sub"><span class="sb-e">Nantou Ancient City · ~10 min taxi</span><span class="sb-z">車程約 10 分鐘</span></div>
+      <p class="nearby-desc"><span class="sb-e">A 1,700-year-old walled city turned creative village. Lunch spots, local snacks, and architecture you won't find anywhere else in the city.</span><span class="sb-z">有 1,700 年歷史的古城，現在是創意街區。有吃午飯的地方、地道小吃，還有城裏別處看不到的老建築。</span></p>
     </div>
     <div class="nearby-card">
-      <span class="nearby-icon">🎨</span>
       <div class="nearby-name">華僑城創意文化園</div>
-      <div class="nearby-sub">OCT Creative Park · ~12 min taxi</div>
-      <p class="nearby-desc">Old factories converted into galleries, studios, and cafés. One of Shenzhen's best neighbourhoods for an aimless afternoon wander.</p>
+      <div class="nearby-sub"><span class="sb-e">OCT Creative Park · ~12 min taxi</span><span class="sb-z">車程約 12 分鐘</span></div>
+      <p class="nearby-desc"><span class="sb-e">Old factories converted into galleries, studios, and cafés. One of Shenzhen's best neighbourhoods for an aimless afternoon wander.</span><span class="sb-z">舊廠房改成了藝廊、工作室和咖啡店。下午沒有計劃，來這裏隨便走走就很好。</span></p>
     </div>
     <div class="nearby-card">
-      <span class="nearby-icon">🌏</span>
       <div class="nearby-name">世界之窗 / 錦繡中華</div>
-      <div class="nearby-sub">Window of the World · ~15 min</div>
-      <p class="nearby-desc">Miniature world landmarks side by side — more fun than it sounds, especially with kids. A uniquely Shenzhen experience.</p>
+      <div class="nearby-sub"><span class="sb-e">Window of the World · ~15 min</span><span class="sb-z">約 15 分鐘</span></div>
+      <p class="nearby-desc"><span class="sb-e">Miniature world landmarks side by side — more fun than it sounds, especially with kids. A uniquely Shenzhen experience.</span><span class="sb-z">世界各地的地標縮小了放在一起，比想像中好玩，帶小朋友來尤其合適。</span></p>
     </div>
     <div class="nearby-card">
-      <span class="nearby-icon">🛍️</span>
       <div class="nearby-name">萬象城 MixC</div>
-      <div class="nearby-sub">Nanshan · ~8 min taxi</div>
-      <p class="nearby-desc">Shenzhen's flagship mall. Luxury brands, a solid food hall, and enough space to get genuinely lost. Good air con on a hot day.</p>
+      <div class="nearby-sub"><span class="sb-e">Nanshan · ~8 min taxi</span><span class="sb-z">車程約 8 分鐘</span></div>
+      <p class="nearby-desc"><span class="sb-e">Shenzhen's flagship mall. Luxury brands, a solid food hall, and enough space to get genuinely lost. Good air con on a hot day.</span><span class="sb-z">大型商場，有名牌店，也有不錯的美食廣場。天熱時進來吹吹冷氣也好。</span></p>
     </div>
     <div class="nearby-card">
-      <span class="nearby-icon">🏙️</span>
       <div class="nearby-name">萬科雲城</div>
-      <div class="nearby-sub">Vanke Cloud City · ~5 min taxi</div>
-      <p class="nearby-desc">A newer tech and lifestyle development with good coffee and a more local, less touristy atmosphere than the big malls.</p>
+      <div class="nearby-sub"><span class="sb-e">Vanke Cloud City · ~5 min taxi</span><span class="sb-z">車程約 5 分鐘</span></div>
+      <p class="nearby-desc"><span class="sb-e">A newer tech and lifestyle development with good coffee and a more local, less touristy atmosphere than the big malls.</span><span class="sb-z">比較新的科技生活園區，有好咖啡。比起大商場，遊客少，更有本地生活的感覺。</span></p>
     </div>
     <div class="nearby-card">
-      <span class="nearby-icon">🚢</span>
       <div class="nearby-name">蛇口漁人碼頭</div>
-      <div class="nearby-sub">Shekou Waterfront · ~25 min</div>
-      <p class="nearby-desc">Restaurants and bars along the waterfront near Shekou Ferry Terminal. A nice evening walk if you have time before heading to the brewery.</p>
+      <div class="nearby-sub"><span class="sb-e">Shekou Waterfront · ~25 min</span><span class="sb-z">約 25 分鐘</span></div>
+      <p class="nearby-desc"><span class="sb-e">Restaurants and bars along the waterfront near Shekou Ferry Terminal. A nice evening walk if you have time before heading to the brewery.</span><span class="sb-z">蛇口碼頭附近，海邊有餐廳和酒吧。來酒館之前有時間，可以先在這裏散散步。</span></p>
     </div>
   </div>
 </div>
@@ -731,35 +677,8 @@
 <div class="wrap" style="padding-top: 3rem; padding-bottom: 0;"><hr class="rule"></div>
 
 <!-- FOOTER -->
-<div class="footer">
-  <div>
-    <div class="footer-brand">
-      Chrono Brewery
-      <span>時光釀造所</span>
-    </div>
-    <div class="footer-details">
-      <div>📍 南山智谷产业园 F座 1楼 107，深圳</div>
-      <div style="font-size:.78rem; margin-top:.2rem;">Nanshan Zhigu Industrial Park, Building F, Unit 107, Shenzhen</div>
-      <div style="margin-top:.8rem;">🍺 House beer: <strong style="color:var(--amber-lt)">決心 (Resolve)</strong> — Clean IPA, brewed on-site</div>
-    </div>
-  </div>
-  <div class="footer-right">
-    <a href="https://wa.me/85254801597" class="wa-btn" target="_blank" rel="noopener">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.073.527 4.023 1.455 5.727L0 24l6.407-1.435A11.944 11.944 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.894a9.877 9.877 0 01-5.042-1.378l-.361-.214-3.741.982 1.001-3.648-.235-.374A9.855 9.855 0 012.106 12C2.106 6.533 6.533 2.106 12 2.106c5.467 0 9.894 4.427 9.894 9.894 0 5.467-4.427 9.894-9.894 9.894z"/></svg>
-      WhatsApp Us
-    </a>
-    <div class="footer-hours">
-      Open Daily<br>
-      17:00 — 00:30<br>
-      <span style="color:var(--amber-lt); display:block; margin-top:.2rem;">852 5480 1597</span>
-    </div>
-  </div>
-</div>
-
-<div class="footer-bottom">
-  <span>© 2026 Chrono Brewery · 時光釀造所</span>
-  <span>Brew Your Life</span>
-</div>
-
+<div class="wrap where"><h2><span class="sb-e">Find us</span><span class="sb-z">地址</span></h2><p class="lead"><span class="sb-e">107, Block F, Nanshan Zhigu Industrial Park, Shahe West Road, Nanshan<br>南山智谷产业园 F座 1楼 107<br>Tuesday to Sunday, 18:00–00:30. Closed Monday.</span><span class="sb-z">南山區沙河西路南山智谷產業園 F 座 107<br>週二至週日 18:00–00:30，週一休息</span></p><a class="cta-btn" href="https://wa.me/85254801597" target="_blank" rel="noopener"><span class="sb-e">WhatsApp us</span><span class="sb-z">WhatsApp 聯絡我們</span></a></div>
+<div class="sb-foot" role="contentinfo"><div class="sb-in"><div class="sb-row"><a href="https://club.dbbrewbeer.com/?lang=en"><span class="sb-e">This month</span><span class="sb-z">本月酒單</span></a><a href="https://dashboard.dbbrewbeer.com/mybeer?lang=en"><span class="sb-e">Custom cans</span><span class="sb-z">定制酒標</span></a><a href="https://club.dbbrewbeer.com/about?lang=en#bay"><span class="sb-e">Discovery Bay</span><span class="sb-z">愉景灣</span></a><a href="https://club.dbbrewbeer.com/about?lang=en#bar" aria-current="page"><span class="sb-e">Visit</span><span class="sb-z">深圳門店</span></a><a href="https://club.dbbrewbeer.com/about?lang=en#us"><span class="sb-e">About</span><span class="sb-z">關於我們</span></a></div><div class="sb-row"><a href="https://www.instagram.com/dbbrewbeer/">Instagram</a><a href="https://chat.whatsapp.com/K1nXVrtmUUF28LYl3I0SVG"><span class="sb-e">WhatsApp group</span><span class="sb-z">WhatsApp 群組</span></a><a href="https://wa.me/85254801597">+852 5480 1597</a></div><p><span class="sb-e">For adults 18 and over. Please drink responsibly.</span><span class="sb-z">酒精飲品只供 18 歲或以上人士飲用，請理性飲酒。</span></p></div></div>
+<script>(b=>{const r=document.documentElement,t=()=>{document.title=r.lang==="en"?"Getting there from Discovery Bay | DB BREW":"從愉景灣過來｜時光釀造所"};b.onclick=()=>{r.lang=r.lang==="en"?"zh-Hant":"en";t()};t()})(document.getElementById("lang"))</script>
 </body>
 </html>

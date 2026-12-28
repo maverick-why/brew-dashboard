@@ -6,6 +6,8 @@
   <title>酒单 · 时光酿造所</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;900&family=Barlow+Condensed:wght@500;700&family=Bebas+Neue&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/brand/brand.css"/>
+  <script>(q=>{const r=document.documentElement;if(q.get("page"))r.classList.add("tv");else if(q.get("lang")==="en")r.lang="en"})(new URLSearchParams(location.search))</script>
   <style>
     * { margin:0; padding:0; box-sizing:border-box }
 
@@ -295,10 +297,38 @@
       color: #555;
       font-size: 16px;
     }
+
+    /* 手机版：与官网、商店同一套风格。电视分屏（?page=）不受影响 */
+    .tv .sb, .tv .sb-foot, .tv .tap-title { display:none; }
+    html:not(.tv) .page-header { display:none; }
+    html:not(.tv), html:not(.tv) body { background:var(--paper); font-family:var(--body); }
+    .tap-title { max-width:1320px; margin:0 auto; padding:32px clamp(20px,4vw,56px) 22px; color:var(--ink); }
+    .tap-title h1 { font:500 clamp(38px,5vw,62px)/1.1 var(--display); }
+    .tap-title p { margin-top:8px; color:var(--soft); font-size:15px; }
+    html:not(.tv) .list { max-width:1320px; margin:0 auto; padding:0 clamp(0px,4vw,56px) 64px; gap:0 32px; }
+    html:not(.tv) .card { background:transparent; border-top:1px solid var(--line); }
+    html:not(.tv) .card.special { background:var(--tint); }
+    html:not(.tv) .num { font-family:var(--display); font-weight:500; font-size:30px; letter-spacing:0; }
+    html:not(.tv) .pale .num { color:var(--ink); }
+    html:not(.tv) .beer-name { font-family:var(--body); font-weight:700; letter-spacing:0; color:var(--ink); line-height:1.3; }
+    html:not(.tv) :is(.brewery-tag, .beer-style, .en-name, .en-style, .alc-info, .sponsor-inline, .sp-prefix, .sp-name) { font-family:var(--body); color:var(--soft); letter-spacing:0; text-transform:none; }
+    html:not(.tv) :is(.brewery-tag, .beer-style, .en-name, .en-style) { font-size:13px; line-height:1.45; }
+    html:not(.tv) .alc-info { font-size:14px; }
+    html:not(.tv) .divider { display:none; }
+    html:not(.tv) .beer-tag { font-family:var(--body); font-style:normal; }
+    html:not(.tv) .beer-tag.ingredient { background:transparent; border-color:var(--line); color:var(--ink); }
+    html:not(.tv) .beer-tag.comment { background:var(--tint); border-color:transparent; color:var(--ink); }
+    html:not(.tv) .sold-out-stamp { background:color-mix(in srgb, var(--paper) 62%, transparent); justify-content:flex-end; align-items:flex-start; padding:5px 10px; }
+    html:not(.tv) .stamp-inner { border:0; border-radius:30px; background:var(--accent); padding:2px 10px; transform:none; opacity:1; display:flex; gap:6px; }
+    html:not(.tv) :is(.stamp-cn, .stamp-en) { font:500 11px/1.5 var(--body); color:var(--cream); letter-spacing:0; text-transform:none; }
+    html:not(.tv) .loading { color:var(--soft); }
   </style>
 </head>
 <body>
 
+<script>/* links follow the language on screen */document.addEventListener("click",function(e){var a=e.target.closest(".sb a,.sb-foot a");if(a&&/lang=/.test(a.href))a.href=a.href.replace(/lang=\w+/,"lang="+(document.documentElement.lang.slice(0,2)==="zh"?"zh":"en"))},true)</script><div class="sb" role="banner"><div class="sb-in"><a class="sb-logo" href="https://club.dbbrewbeer.com/?lang=zh" aria-label="DB BREW 時光釀造所"></a><div class="sb-links" role="navigation" aria-label="Main"><a href="https://club.dbbrewbeer.com/?lang=zh"><span class="sb-e">This month</span><span class="sb-z">本月酒單</span></a><a href="https://dashboard.dbbrewbeer.com/mybeer?lang=zh"><span class="sb-e">Custom cans</span><span class="sb-z">定制酒標</span></a><a href="https://club.dbbrewbeer.com/about?lang=zh#bay"><span class="sb-e">Discovery Bay</span><span class="sb-z">愉景灣</span></a><a href="https://club.dbbrewbeer.com/about?lang=zh#bar" aria-current="page"><span class="sb-e">Visit</span><span class="sb-z">深圳門店</span></a><a href="https://club.dbbrewbeer.com/about?lang=zh#us"><span class="sb-e">About</span><span class="sb-z">關於我們</span></a></div><div class="sb-side"><button type="button" id="lang" class="sb-lang" aria-label="Switch language 切換語言"><span class="sb-e">繁中</span><span class="sb-z">EN</span></button></div></div></div><script src="/brand/brand.js"></script>
+<script>document.getElementById("lang").onclick=()=>{const r=document.documentElement;r.lang=r.lang==="en"?"zh":"en"}</script>
+<div class="tap-title"><h1><span class="sb-e">On tap today</span><span class="sb-z">今日酒单</span></h1><p><span class="sb-e">At our bar in Shenzhen</span><span class="sb-z">深圳店</span></p></div>
 <div class="page-header">
   <h1>时光酿造所</h1>
   <p>ON TAP · 生啤酒单</p>
@@ -307,7 +337,7 @@
 <div class="list" id="list">
   <div class="loading">加载中…</div>
 </div>
-
+<div class="sb-foot" role="contentinfo"><div class="sb-in"><div class="sb-row"><a href="https://club.dbbrewbeer.com/?lang=zh"><span class="sb-e">This month</span><span class="sb-z">本月酒單</span></a><a href="https://dashboard.dbbrewbeer.com/mybeer?lang=zh"><span class="sb-e">Custom cans</span><span class="sb-z">定制酒標</span></a><a href="https://club.dbbrewbeer.com/about?lang=zh#bay"><span class="sb-e">Discovery Bay</span><span class="sb-z">愉景灣</span></a><a href="https://club.dbbrewbeer.com/about?lang=zh#bar" aria-current="page"><span class="sb-e">Visit</span><span class="sb-z">深圳門店</span></a><a href="https://club.dbbrewbeer.com/about?lang=zh#us"><span class="sb-e">About</span><span class="sb-z">關於我們</span></a></div><div class="sb-row"><a href="https://www.instagram.com/dbbrewbeer/">Instagram</a><a href="https://chat.whatsapp.com/K1nXVrtmUUF28LYl3I0SVG"><span class="sb-e">WhatsApp group</span><span class="sb-z">WhatsApp 群組</span></a><a href="https://wa.me/85254801597">+852 5480 1597</a></div><p><span class="sb-e">For adults 18 and over. Please drink responsibly.</span><span class="sb-z">酒精飲品只供 18 歲或以上人士飲用，請理性飲酒。</span></p></div></div>
 <script>
 const API     = "/api/menu-public";
 const REFRESH = 10000;
@@ -339,6 +369,11 @@ function getStyleColor(style, style_en) {
     if (entry.keywords.some(k => hay.includes(k.toLowerCase()))) return entry.color;
   }
   return "#2B2B2B";
+}
+
+function isPale(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 > 150;
 }
 
 function esc(s) {
@@ -397,7 +432,7 @@ function makeCard(item) {
   return `
 <div class="card${item.special ? " special" : ""}">
   ${item.sold_out ? `<div class="sold-out-stamp"><div class="stamp-inner"><div class="stamp-cn">售罄</div><div class="stamp-en">SOLD OUT</div></div></div>` : ""}
-  <div class="card-num${sponsored ? " sponsored" : ""}" style="background:${blockColor}">
+  <div class="card-num${sponsored ? " sponsored" : ""}${isPale(blockColor) ? " pale" : ""}" style="background:${blockColor}">
     <span class="num">${no}</span>
     ${sponsorIconHtml}
   </div>

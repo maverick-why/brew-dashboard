@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>网店管理 · DB BREW</title>
+<link rel="icon" href="/logo.png">
+<style>
+:root{--bg:#f6eee3;--card:#fffdf9;--line:#e4d3bd;--ink:#3a2618;--soft:#86705e;--accent:#7d4f27;--ok:#3d6b3f;--err:#9a3a1d;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+header h1{margin:0;font-size:20px}
+header a{color:var(--accent);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:16px}
+.hint{color:var(--soft);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:9px 18px;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:default}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.status{font-size:14px;color:var(--soft);min-height:22px}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+.login{max-width:340px;margin:12vh auto 0}
+.login input{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:#fff;margin:10px 0}
+[hidden]{display:none!important}
+.beer{display:grid;grid-template-columns:minmax(0,1fr) 170px 150px 92px;gap:6px 16px;align-items:end;padding:16px 0;border-top:1px solid var(--line)}
+.beer:first-child{border-top:0}
+.beer h2{margin:0;font-size:17px;line-height:1.35}.beer h2 small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.beer label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.beer input[type=date],.beer select{width:100%;min-width:0;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.beer select{appearance:auto;-webkit-appearance:menulist}
+.beer .so{display:flex;align-items:center;gap:8px;height:44px;font-size:15px;color:var(--ink)}
+.beer .so input{width:22px;height:22px;accent-color:var(--accent)}
+.beer .now{grid-column:1/-1;margin:0;font-size:14px;color:var(--soft)}.beer .now.good{color:var(--ok)}.beer .now.warn{color:var(--err)}
+.beer.changed h2:after{content:"未保存";margin-left:8px;font-size:12px;font-weight:500;color:var(--err)}
+#beers{padding:4px 18px}
+.wrap{max-width:860px}
+.sec{margin:26px 0 6px;font-size:18px}.sec:first-of-type{margin-top:0}
+#camps{padding:4px 18px}
+.camp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.camp:first-child{border-top:0}
+.camp h3{margin:0;font-size:17px;line-height:1.35}.camp h3 small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.camp.changed h3 b:after{content:"未保存";margin-left:8px;font-size:12px;font-weight:500;color:var(--err)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px}
+.seg label{position:relative;display:block}.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:block;min-width:64px;padding:8px 14px;border-radius:999px;text-align:center;font-size:15px;color:var(--soft)}
+.seg input:checked+span{background:var(--soft);color:#fff}.seg input[value="1"]:checked+span{background:var(--ok)}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.seg input:disabled+span{opacity:.5}
+.camp .opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+.camp .opts label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.camp .opts input{width:22px;height:22px;accent-color:var(--accent)}
+.camp .opts a{margin-left:auto;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:15px;padding:8px 16px;text-decoration:none}
+.camp .now{grid-column:1/-1;margin:0;font-size:14px;color:var(--soft)}.camp .now.good{color:var(--ok)}.camp .now.warn{color:var(--err)}
+@media(max-width:700px){.beer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.beer h2{grid-column:1}.beer .so{grid-column:2;grid-row:1;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<form class="card login" id="login">
+  <h2>网店管理</h2>
+  <p class="hint">用后台管理的同一个密码登录。</p>
+  <label for="pass" class="hint" style="margin:0">后台密码</label>
+  <input id="pass" type="password" autocomplete="current-password" required>
+  <button class="btn" id="login-btn" type="submit">进入</button>
+  <p class="status err" id="login-err" role="alert"></p>
+</form>
+
+<main id="app" hidden>
+  <header>
+    <h1>网店管理</h1>
+    <a href="https://club.dbbrewbeer.com/?lang=zh" target="_blank" rel="noopener">打开网店 ↗</a>
+  </header>
+  <h2 class="sec">活动管理</h2>
+  <p class="hint">选「上线」并保存，客人就能看到和下单；选「下线」，弹窗和主 banner 收起，活动页也停止下单。过了截单日会自动下线。</p>
+  <section class="card" id="camps"></section>
+  <h2 class="sec">酒款</h2>
+  <p class="hint">新一批开卖时，改罐装日期就可以了。罐装 30 天内，网店自动盖上 Fresh 徽章；客人点进去能看到日期。「本月主推」的酒会最先出现在首屏，并排在酒单最前面，客人看不到这几个字。每月选一款就好。</p>
+  <section class="card" id="beers"></section>
+  <div class="bar">
+    <span class="status" id="status" role="status"></span>
+    <button class="btn" id="save" type="button" disabled>保存</button>
+  </div>
+</main>
+</div>
+
+<script>
+const API = '/api/menu-public?shop=1';
+// keep: days before the shop takes the beer down by itself. noPrice: not priced in the shop yet, so it cannot be sold.
+// yearly: brewed once a year; never Fresh, never taken down by itself.
+// Same keys, and same 30 / 90 / 180 days, as beers.js in the club shop.
+const BEERS = [
+  { key: 'Session-IPA', name: '大白湾', sub: '社交 IPA', keep: 90 },
+  { key: 'Hazy-IPA', name: '港岛妹妹', sub: '双倍浑浊 IPA', keep: 90 },
+  { key: 'Rice-Lager', name: '老虎头日落', sub: '皮尔森', keep: 90 },
+  { key: 'Belgian-Wheat', name: '愉景湾码头', sub: '比利时小麦', keep: 90 },
+  { key: 'Apple-Cider', name: '赤霞玫瑰', sub: '苹果西打', yearly: true },
+  { key: 'Chungking-Express', name: '重庆森林罐头', sub: '世涛', keep: 180 },
+  { key: 'West-Coast-IPA', name: '决心', sub: '西海岸 IPA', keep: 90, noPrice: true },
+  { key: 'Harvest', name: '丰收', sub: '南瓜艾尔', keep: 180, noPrice: true },
+  { key: 'Kombucha', name: '康普茶', sub: '发酵茶', keep: 180, noPrice: true },
+];
+// until: last order day, same as NY and LOVE in shop.js of the club shop.
+const CAMPS = [
+  { id: 'newyear-2027', name: '春节 · 新年礼包', sub: 'HK$588，计划 1 月 4 日上线，1 月 28 日截单', until: '2027-01-28', last: '1 月 28 日', page: 'newyear' },
+  { id: 'valentine-2027', name: '情人节 · YOU & ME', sub: 'HK$214，计划 1 月 15 日上线，2 月 11 日截单', until: '2027-02-11', last: '2 月 11 日', page: 'valentine' },
+];
+const CF = ['on', 'popup', 'banner', 'soldOut'];
+const FRESH = 30;
+let PASS = '', saved = null, draft = null, csaved = null, cdraft = null, busy = false;
+const $ = (id) => document.getElementById(id);
+const today = () => new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10);
+const clean = (d) => Object.fromEntries(BEERS.map((b) => { const r = (d && d[b.key]) || {}; return [b.key, { canned: r.canned || '', newMonth: r.newMonth || '', soldOut: d && d[b.key] ? !!r.soldOut : !!b.noPrice }]; }));
+const same = (a, b) => a.canned === b.canned && a.newMonth === b.newMonth && a.soldOut === b.soldOut;
+const cclean = (d) => Object.fromEntries(CAMPS.map(({ id }) => { const c = (d && d[id]) || {}; return [id, { on: !!c.on, popup: c.popup !== false, banner: c.banner !== false, soldOut: !!c.soldOut }]; }));
+const csame = (a, b) => CF.every((f) => a[f] === b[f]);
+const cdirty = () => !!csaved && CAMPS.some(({ id }) => !csame(csaved[id], cdraft[id]));
+const dirty = () => bdirty() || cdirty();
+const bdirty = () => !!saved && BEERS.some((b) => !same(saved[b.key], draft[b.key]));
+
+function say(text, cls) { const s = $('status'); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+async function api(op, body) {
+  const res = await fetch(API + '&op=' + op, {
+    method: body ? 'POST' : 'GET', cache: 'no-store',
+    headers: Object.assign({ 'x-admin-pass': PASS }, body ? { 'Content-Type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let json = {};
+  try { json = await res.json(); } catch (_) { json = {}; }
+  if (!res.ok || json.code !== 0) { const err = new Error(json.message || ('请求失败（' + res.status + '）')); err.status = res.status; throw err; }
+  return json.data;
+}
+
+// What customers see for this row
+function shows(b) {
+  const r = draft[b.key];
+  if (b.noPrice) return ['网店还没定价，显示「暂时售罄」。要开卖请先定价。', ''];
+  if (r.soldOut) return ['网店显示：暂时售罄', ''];
+  if (!r.canned) return ['在售。没填日期，网店不显示罐装日期。', ''];
+  if (r.canned > today()) return ['罐装日期不能晚于今天', 'warn'];
+  if (b.yearly) return ['在售，点进去看到罐装日期。西打不盖徽章，也不会自动下架，卖完请勾「售罄」。', ''];
+  const n = Math.round((Date.parse(today()) - Date.parse(r.canned)) / 864e5);
+  if (n > b.keep) return ['已罐装 ' + n + ' 天，超过 ' + b.keep + ' 天，网店自动显示「暂时售罄」。', 'warn'];
+  const when = n === 0 ? '今天罐装' : n === 1 ? '昨天罐装' : n + ' 天前罐装';
+  if (n <= FRESH) return ['酒罐上盖 Fresh 徽章，点进去看到「' + when + '」。', 'good'];
+  return ['没有 Fresh 徽章（已 ' + n + ' 天），点进去能看到罐装日期。还有 ' + (b.keep - n) + ' 天自动下架。', ''];
+}
+
+const live = (c) => today() <= c.until && cdraft[c.id].on && !cdraft[c.id].soldOut;
+function campShows(c) {
+  const r = cdraft[c.id];
+  if (today() > c.until) return ['已过截单日，自动下线。', ''];
+  if (r.soldOut) return ['活动页显示「卖完了」，不能下单，弹窗和主 banner 已收起。', 'warn'];
+  if (!r.on) return ['已下线：没有弹窗和主 banner，活动页显示「暂未开放订购」。', ''];
+  const first = CAMPS.find((x) => live(x) && cdraft[x.id].banner);
+  const where = [r.popup && '弹窗', r.banner && (first === c ? '主 banner' : '')].filter(Boolean);
+  let text = where.length ? '首页显示：' + where.join('、') + '。' : '首页不显示，只有拿到链接的客人能看到。';
+  if (r.banner && first !== c) text += '主 banner 一次只放一个，先放「' + first.name + '」，它结束后自动换成这个。';
+  return [text + ' 客人可以下单，' + c.last + '截单。', 'good'];
+}
+function renderCamps() {
+  $('camps').innerHTML = CAMPS.map((c) => { const r = cdraft[c.id], over = today() > c.until, dis = over ? ' disabled' : ''; return `<div class="camp" data-id="${c.id}">
+    <h3><b>${c.name.replace('&', '&amp;')}</b><small>${c.sub}</small></h3>
+    <div class="seg" role="radiogroup" aria-label="${c.name.replace('&', '&amp;')}">
+      <label><input type="radio" name="on-${c.id}" data-f="on" value="1"${r.on && !over ? ' checked' : ''}${dis}><span>上线</span></label>
+      <label><input type="radio" name="on-${c.id}" data-f="on" value="0"${r.on && !over ? '' : ' checked'}${dis}><span>下线</span></label></div>
+    <div class="opts">
+      <label><input type="checkbox" data-f="popup"${r.popup ? ' checked' : ''}${dis}>弹窗</label>
+      <label><input type="checkbox" data-f="banner"${r.banner ? ' checked' : ''}${dis}>主 banner</label>
+      <label><input type="checkbox" data-f="soldOut"${r.soldOut ? ' checked' : ''}${dis}>卖完了</label>
+      <a href="https://club.dbbrewbeer.com/${c.page}?lang=zh" target="_blank" rel="noopener">打开活动页 ↗</a></div>
+    <p class="now"></p></div>`; }).join('');
+}
+
+function monthOptions(cur) {
+  const [y, m] = today().split('-').map(Number);
+  const months = [0, 1].map((i) => { const d = new Date(Date.UTC(y, m - 1 + i, 1)); return [d.toISOString().slice(0, 7), (d.getUTCMonth() + 1) + ' 月主推']; });
+  const past = cur && !months.some(([v]) => v === cur);
+  return [['', '不是'], ...(past ? [[cur, Number(cur.slice(5)) + ' 月（已过）']] : []), ...months]
+    .map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
+}
+
+function render() {
+  renderCamps();
+  $('beers').innerHTML = BEERS.map((b) => { const r = draft[b.key]; return `<div class="beer" data-key="${b.key}">
+    <h2>${b.name}<small>${b.sub}</small></h2>
+    <label>罐装日期<input type="date" data-f="canned" max="${today()}" value="${r.canned}"></label>
+    <label>本月主推<select data-f="newMonth">${monthOptions(r.newMonth)}</select></label>
+    <label class="so"><input type="checkbox" data-f="soldOut"${r.soldOut ? ' checked' : ''}${b.noPrice ? ' disabled' : ''}>售罄</label>
+    <p class="now"></p></div>`; }).join('');
+  refresh();
+}
+function refresh() {
+  for (const b of BEERS) {
+    const row = document.querySelector(`[data-key="${b.key}"]`), [text, cls] = shows(b), p = row.querySelector('.now');
+    p.textContent = text; p.className = 'now ' + cls;
+    row.classList.toggle('changed', !same(saved[b.key], draft[b.key]));
+  }
+  for (const c of CAMPS) {
+    const row = document.querySelector(`[data-id="${c.id}"]`), [text, cls] = campShows(c), p = row.querySelector('.now');
+    p.textContent = text; p.className = 'now ' + cls;
+    row.classList.toggle('changed', !csame(csaved[c.id], cdraft[c.id]));
+  }
+  $('save').disabled = busy || !dirty();
+}
+function onEdit(e) {
+  const f = e.target.dataset.f; if (!f) return;
+  draft[e.target.closest('.beer').dataset.key][f] = f === 'soldOut' ? e.target.checked : e.target.value;
+  refresh(); say(dirty() ? '已修改，按「保存」后网店生效。' : '');
+}
+$('beers').addEventListener('input', onEdit);
+$('beers').addEventListener('change', onEdit);
+
+$('camps').addEventListener('change', (e) => {
+  const f = e.target.dataset.f; if (!f) return;
+  cdraft[e.target.closest('.camp').dataset.id][f] = f === 'on' ? e.target.value === '1' : e.target.checked;
+  refresh(); say(dirty() ? '已修改，按「保存」后网店生效。' : '');
+});
+
+$('login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  PASS = $('pass').value.trim(); if (!PASS) return;
+  $('login-btn').disabled = true; $('login-err').textContent = '';
+  try {
+    const data = await api('get');
+    saved = clean(data.beers); draft = clean(data.beers); csaved = cclean(data.campaigns); cdraft = cclean(data.campaigns);
+    $('login').hidden = true; $('app').hidden = false; render();
+    say(data.updatedAt ? '上次保存：' + new Date(data.updatedAt).toLocaleString('zh-CN') : '还没有保存过。');
+  } catch (err) {
+    PASS = ''; $('login-err').textContent = err.status === 401 ? '密码错误，请重试' : err.message;
+  } finally { $('login-btn').disabled = false; }
+});
+
+$('save').addEventListener('click', async () => {
+  if (busy || !dirty()) return;
+  busy = true; refresh(); say('正在保存…'); $('beers').inert = $('camps').inert = true;
+  try {
+    // campaigns first: they are what is urgent. Each part counts as saved only once the server has said so.
+    if (cdirty()) { const d = await api('save-campaigns', { campaigns: cdraft }); csaved = cclean(d.campaigns); cdraft = cclean(d.campaigns); }
+    if (bdirty()) { const d = await api('save', { beers: draft }); saved = clean(d.beers); draft = clean(d.beers); }
+    render();
+    say('已保存。约半分钟内，重新打开网店就能看到。', 'ok');
+  } catch (err) {
+    say(err.status === 401 ? '登录已失效，请刷新页面重新登录。' : '保存失败：' + err.message, 'err');
+  } finally { busy = false; $('beers').inert = $('camps').inert = false; refresh(); }
+});
+window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>

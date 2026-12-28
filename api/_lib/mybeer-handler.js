@@ -8,6 +8,7 @@ const Redis = require('ioredis');
 const { getSupabase } = require('./supabase');
 const { verifyAdmin } = require('./admin-auth');
 const { createMybeerHandler } = require('./mybeer');
+const { createShopHandler } = require('./shop');
 
 let redis;
 function getRedis() {
@@ -24,9 +25,13 @@ function getRedis() {
   return redis;
 }
 
+// Beers on club.dbbrewbeer.com (/api/menu-public?shop=1), same store and password.
+const shopHandler = createShopHandler({ getRedis, verifyAdmin });
+
 module.exports = createMybeerHandler({
   getRedis,
   getSupabase,
   verifyAdmin,
   supabaseUrl: process.env.SUPABASE_URL,
 });
+module.exports.shopHandler = shopHandler;

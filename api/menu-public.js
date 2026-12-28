@@ -164,6 +164,7 @@ async function loadFunFactItems(state) {
 
 module.exports = async (req, res) => {
   if (req.query && req.query.mybeer === "1") return mybeerHandler(req, res);
+  if (req.query && req.query.shop === "1") return mybeerHandler.shopHandler(req, res);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
 
