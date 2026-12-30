@@ -1,4 +1,4 @@
-// api/_lib/shop.js — what the owner sets for the beers on club.dbbrewbeer.com:
+// api/_lib/shop.js — what the owner sets for the beers on www.dbbrewbeer.com:
 // canning date of the batch on sale, the month a beer leads
 // the page, and whether it is sold out. Also which campaigns are online.
 const SHOP_KEY = 'shop_settings_v1';

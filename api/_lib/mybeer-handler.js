@@ -25,7 +25,7 @@ function getRedis() {
   return redis;
 }
 
-// Beers on club.dbbrewbeer.com (/api/menu-public?shop=1), same store and password.
+// Beers on www.dbbrewbeer.com (/api/menu-public?shop=1), same store and password.
 const shopHandler = createShopHandler({ getRedis, verifyAdmin });
 
 module.exports = createMybeerHandler({
